@@ -205,5 +205,44 @@
       "text": "This image was modified with generative AI tools through {tool} ({issuer}).",
       "note": "This information comes from the file's signed C2PA history, cryptographically verified, which attests to an AI modification without always specifying the affected area."
     }
+  },
+  "levels": {
+    "level": "Level",
+    "rank": "Rank",
+    "total": "Total XP",
+    "percent": "{value}%",
+    "next": "{current} / {needed} XP to level {level}",
+    "sources": {
+      "message": "Message",
+      "voice": "Voice 10 min",
+      "bump": "Bump",
+      "starboard": "Starboard"
+    },
+    "levelUp": "Well done {user}, you reached level {level}!",
+    "role": "Role earned:",
+    "roleName": "Server regular"
+  },
+  "economy": {
+    "giftWaiting": "Your daily gift is waiting",
+    "giftTaken": "3 days in a row",
+    "take": "Take",
+    "buy": "Buy",
+    "items": {
+      "role": {
+        "name": "VIP role",
+        "kind": "Given at once",
+        "bought": "Role received"
+      },
+      "order": {
+        "name": "Drawn portrait",
+        "kind": "Delivered by the team",
+        "bought": "Ordered"
+      },
+      "secret": {
+        "name": "Mystery code",
+        "kind": "Hidden content",
+        "bought": "PIXEL-7K2"
+      }
+    }
   }
 }

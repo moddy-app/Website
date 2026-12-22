@@ -19,6 +19,8 @@ Moddy blue theme, dark mode.
 | `auto-restore-roles.gif` | Auto-Restore Roles | A member leaves, comes back, gets their roles again (except the excluded one) |
 | `social-notifications.gif` | Social Notifications | Twitch, YouTube, Bluesky and RSS posts arriving in #announcements |
 | `voice-transcription.gif` | Voice Transcription | A voice message turned into text with the Transcribe button |
+| `levels.gif` | Levels | A member's level card: messages, voice, a bump and the starboard fill the ring, she reaches level 8 and gets its role |
+| `economy.gif` | Economy | The daily gift, then the three kinds of articles bought in the shop: a role, an order for the team, a hidden code |
 
 The finished GIFs are in `gifs/fr/` and `gifs/en/`.
 
@@ -39,6 +41,7 @@ node render.mjs --serve                 # preview: http://localhost:8100/ad.html
 - `emoji/`: Twemoji, Discord's emoji set (CC-BY 4.0, https://github.com/jdecked/twemoji),
   standing in for the explicit pictures and the posted photos;
   `ai-shield.png` is Moddy's `ai_shield` Discord emoji, drawn in the theme's color.
+  `level-up-star.png` and `oddie.png` are the bot's own (`assets/emojis/` in moddy-app/moddy).
 - `bots/`: the directories' avatars (DISBOARD, DiscordL, French.gg), cropped round.
 - `render.mjs`: serves the page, steps a virtual clock one frame at a time
   (25 fps) and turns the frames into a GIF with ffmpeg. The frames are exact

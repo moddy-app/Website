@@ -44,6 +44,8 @@ export const ADS = [
   'auto-restore-roles',
   'social-notifications',
   'voice-transcription',
+  'levels',
+  'economy',
 ];
 const LANGS = ['fr', 'en'];
 const WIDTH = 550;
@@ -180,7 +182,8 @@ if (args.includes('--serve')) {
   const ads = positional.length ? positional : ADS;
   const langs = option('lang') ? [option('lang')] : LANGS;
   const theme = option('theme', 'dark');
-  const browser = await chromium.launch();
+  // CHROMIUM_PATH: an installed Chromium, instead of Playwright's own.
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined});
   for (const ad of ads) {
     for (const lang of langs) {
       await renderAd(browser, port, ad, lang, theme);

@@ -1038,6 +1038,201 @@ scenes['ai-detector'] = {
   },
 };
 
+/** Counts the number in `el` from `from` to `to` over `ms`, in the ad's
+ * number format. */
+async function countTo(el, from, to, ms) {
+  const steps = Math.max(1, Math.round(ms / 40));
+  for (let i = 1; i <= steps; i++) {
+    const eased = 1 - (1 - i / steps) ** 3;
+    el.textContent = number(Math.round(from + (to - from) * eased));
+    await wait(ms / steps);
+  }
+}
+
+const number = (value) => new Intl.NumberFormat(lang).format(value);
+
+/* Levels: mia's level card. What she does on the server gives XP (the
+ * module's default amounts), the ring fills up, she reaches the next level
+ * and Moddy gives her its role. */
+const XP_SOURCES = [
+  // [source, icon, XP]
+  ['message', 'chat_bubble', 18],
+  ['voice', 'mic', 80],
+  ['bump', 'campaign', 100],
+  ['starboard', 'star', 100],
+];
+// Level 7 is 4 000 XP, level 8 5 000, level 9 6 200.
+const LEVEL = {xp: 4730, from: 4000, next: 5000, after: 6200};
+const RING = 2 * Math.PI * 52;
+
+scenes.levels = {
+  html: () => `
+    <div class="panel ad-levels" data-demo data-state="earning">
+      <div class="lv-card">
+        <span class="lv-avatar">
+          <svg viewBox="0 0 112 112" aria-hidden="true">
+            <circle class="lv-track" cx="56" cy="56" r="52" />
+            <circle class="lv-ring" cx="56" cy="56" r="52" stroke-dasharray="${RING}" />
+          </svg>
+          ${avatar('mia', 88)}
+          <span class="lv-percent"></span>
+          <img class="lv-star" src="/emoji/level-up-star.png" alt="" width="44" height="44" />
+        </span>
+        <span class="lv-body">
+          <strong class="lv-name">mia</strong>
+          <span class="lv-stats">
+            <span class="lv-stat lv-level"><span>${t('levels.level')}</span><b>7</b></span>
+            <span class="lv-stat lv-rank"><span>${t('levels.rank')}</span><b>#3</b></span>
+            <span class="lv-stat lv-total"><span>${t('levels.total')}</span><b></b></span>
+          </span>
+          <span class="lv-next"></span>
+        </span>
+      </div>
+      <div class="lv-bottom">
+        <div class="lv-sources">
+          ${XP_SOURCES.map(([key, symbol, xp]) => `
+            <span class="lv-source" data-source="${key}">
+              ${icon(symbol)}
+              <span class="lv-source-name">${t('levels.sources.' + key)}</span>
+              <span class="lv-gain">+${xp} XP</span>
+            </span>`).join('')}
+        </div>
+        <div class="lv-announce">
+          ${message('moddy', `
+            <span class="ad-text">${fill(t('levels.levelUp'), {user: mention('@mia'), level: '<strong>8</strong>'})}</span>
+            <span class="lv-reward">${t('levels.role')} <span class="ad-role tone-tertiary"><i></i>${t('levels.roleName')}</span></span>`, {bot: true})}
+        </div>
+      </div>
+    </div>`,
+  async play(root) {
+    const ring = root.querySelector('.lv-ring');
+    const percent = root.querySelector('.lv-percent');
+    const level = root.querySelector('.lv-level b');
+    const rank = root.querySelector('.lv-rank b');
+    const total = root.querySelector('.lv-total b');
+    const next = root.querySelector('.lv-next');
+    const sources = [...root.querySelectorAll('.lv-source')];
+
+    /** Draws the card for this XP, between the levels at `from` and `to`. */
+    const draw = (xp, from, to, name) => {
+      const ratio = Math.min(1, (xp - from) / (to - from));
+      ring.style.strokeDashoffset = RING * (1 - ratio);
+      percent.textContent = fill(t('levels.percent'), {value: Math.floor(ratio * 100)});
+      next.textContent = fill(t('levels.next'), {
+        current: number(xp - from), needed: number(to - from), level: name,
+      });
+    };
+    const restore = () => {
+      root.dataset.state = 'earning';
+      level.textContent = '7';
+      rank.textContent = '#3';
+      total.textContent = number(LEVEL.xp);
+      draw(LEVEL.xp, LEVEL.from, LEVEL.next, 8);
+      sources.forEach((el) => el.classList.remove('on', 'done'));
+    };
+
+    root.classList.add('playing');
+    restore();
+    await wait(900);
+    let xp = LEVEL.xp;
+    for (let i = 0; i < sources.length; i++) {
+      const gain = XP_SOURCES[i][2];
+      sources[i - 1]?.classList.replace('on', 'done');
+      sources[i].classList.add('on');
+      await wait(250);
+      draw(Math.min(xp + gain, LEVEL.next), LEVEL.from, LEVEL.next, 8);
+      await countTo(total, xp, xp + gain, 500);
+      xp += gain;
+      await wait(350);
+    }
+    // Level 8: the ring starts again, the star lands, the role is given.
+    level.textContent = '8';
+    rank.textContent = '#2';
+    root.dataset.state = 'up';
+    draw(xp, LEVEL.next, LEVEL.after, 9);
+    await wait(4200);
+    await resetDemo(root, restore);
+  },
+};
+
+/* Economy: leo takes the daily gift, then spends his Oddies on the three
+ * kinds of articles a shop can sell: a role given at once, an article the
+ * team delivers, a hidden content. */
+const SHOP = [
+  // [article, icon, tone, price]
+  ['role', 'workspace_premium', 'tone-primary', 300],
+  ['order', 'brush', 'tone-tertiary', 250],
+  ['secret', 'key', 'tone-secondary', 100],
+];
+const WALLET = {start: 640, gift: 50};
+
+scenes.economy = {
+  html: () => {
+    const coin = (size) => `<img src="/emoji/oddie.png" alt="" width="${size}" height="${size}" />`;
+    return `
+    <div class="panel ad-economy" data-demo data-gift="waiting">
+      <div class="ec-wallet">
+        ${avatar('leo', 40)}
+        <span class="ec-who">
+          <strong>leo</strong>
+          <span class="ec-swap"><span class="g-waiting">${t('economy.giftWaiting')}</span><span class="g-taken">${t('economy.giftTaken')}</span></span>
+        </span>
+        <span class="ec-gift">
+          <span class="fake-button filled g-waiting" data-press>${icon('redeem')}${t('economy.take')}</span>
+          <span class="ad-chip ad-chip-ok g-taken">${icon('check_circle')}+${WALLET.gift} Oddies</span>
+        </span>
+        <span class="ec-balance">${coin(30)}<b></b></span>
+      </div>
+      <div class="ec-shop">
+        ${SHOP.map(([key, symbol, tone, price]) => `
+          <div class="ec-item ${tone}">
+            <span class="ec-picture">${icon(symbol)}</span>
+            <strong>${t(`economy.items.${key}.name`)}</strong>
+            <span class="ec-kind">${t(`economy.items.${key}.kind`)}</span>
+            <span class="ec-buy">
+              <span class="ec-price">${t('economy.buy')}<span>${coin(16)}${number(price)}</span></span>
+              <span class="ec-bought">${icon(key === 'secret' ? 'visibility' : key === 'order' ? 'local_shipping' : 'check_circle')}<span>${t(`economy.items.${key}.bought`)}</span></span>
+            </span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  },
+  async play(root) {
+    const balance = root.querySelector('.ec-balance b');
+    const gift = root.querySelector('[data-press]');
+    const items = [...root.querySelectorAll('.ec-item')];
+    const restore = () => {
+      root.dataset.gift = 'waiting';
+      gift.classList.remove('pressed');
+      balance.textContent = number(WALLET.start);
+      items.forEach((el) => el.classList.remove('pressed', 'bought'));
+    };
+
+    root.classList.add('playing');
+    restore();
+    await wait(1100);
+    gift.classList.add('pressed');
+    await wait(200);
+    gift.classList.remove('pressed');
+    root.dataset.gift = 'taken';
+    let money = WALLET.start + WALLET.gift;
+    await countTo(balance, WALLET.start, money, 500);
+    await wait(900);
+    for (let i = 0; i < items.length; i++) {
+      const price = SHOP[i][3];
+      items[i].classList.add('pressed');
+      await wait(200);
+      items[i].classList.remove('pressed');
+      items[i].classList.add('bought');
+      await countTo(balance, money, money - price, 600);
+      money -= price;
+      await wait(900);
+    }
+    await wait(2300);
+    await resetDemo(root, restore);
+  },
+};
+
 /* -------------------------------------------------------------------------
  * The page: the illustration alone
  * ----------------------------------------------------------------------- */

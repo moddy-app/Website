@@ -1282,6 +1282,368 @@ body {
   color: var(--md-sys-color-on-surface-variant);
 }
 
+/* ---- Levels ------------------------------------------------------------------ */
+
+.ad-levels {
+  gap: 14px;
+}
+
+/* The /level card: the ring is the progress to the next level. */
+.lv-card {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background-color: var(--md-sys-color-surface-container-lowest);
+}
+
+.lv-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 112px;
+  height: 112px;
+}
+
+.lv-avatar svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+
+.lv-avatar circle {
+  fill: none;
+  stroke-width: 7;
+}
+
+.lv-track {
+  stroke: var(--md-sys-color-surface-container-high);
+}
+
+.lv-ring {
+  stroke: var(--md-sys-color-primary);
+  stroke-linecap: round;
+}
+
+.lv-percent {
+  position: absolute;
+  bottom: -5px;
+  padding: 2px 9px;
+  border: 3px solid var(--md-sys-color-surface-container-lowest);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+/* Moddy's level-up reaction. */
+.lv-star {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  opacity: 0;
+  scale: 0.3;
+}
+
+[data-state='up'] .lv-star {
+  opacity: 1;
+  scale: 1;
+}
+
+.lv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lv-name {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.lv-stats {
+  display: flex;
+}
+
+.lv-stat {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.lv-stat + .lv-stat {
+  margin-left: 18px;
+  padding-left: 18px;
+  border-left: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.lv-stat b {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface);
+}
+
+.lv-level b {
+  color: var(--md-sys-color-primary);
+}
+
+.lv-next {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What gives XP, then the announcement, in the same spot. */
+.lv-bottom {
+  display: grid;
+}
+
+.lv-bottom > * {
+  grid-area: 1 / 1;
+}
+
+.lv-sources {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lv-source {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  background-color: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+}
+
+.lv-source .material-symbols-outlined {
+  font-size: 20px;
+  font-variation-settings: 'FILL' 1;
+  color: var(--md-sys-color-primary);
+}
+
+.lv-gain {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.lv-source.on,
+.lv-source.on .material-symbols-outlined,
+.lv-source.on .lv-gain {
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.lv-source.on {
+  background-color: var(--md-sys-color-primary-container);
+}
+
+.lv-source.done .lv-gain {
+  color: var(--md-sys-color-primary);
+}
+
+.lv-announce {
+  align-self: center;
+}
+
+.ad-levels[data-state='earning'] .lv-announce,
+.ad-levels[data-state='up'] .lv-sources {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.ad-levels[data-state='earning'] .lv-announce {
+  translate: 0 10px;
+}
+
+.lv-reward {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ---- Economy ----------------------------------------------------------------- */
+
+.ad-economy {
+  gap: 12px;
+}
+
+.ec-wallet {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px 12px 14px;
+  border-radius: 20px;
+  background-color: var(--md-sys-color-surface-container-lowest);
+}
+
+.ec-who {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.ec-who strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Before and after the gift, in the same spot. */
+.ec-swap,
+.ec-gift {
+  display: grid;
+  align-items: center;
+}
+
+.ec-swap > *,
+.ec-gift > * {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.ec-gift {
+  justify-items: end;
+  margin-left: auto;
+}
+
+[data-gift='waiting'] .g-taken,
+[data-gift='taken'] .g-waiting {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.ec-balance {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 92px;
+}
+
+.ec-balance b {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ec-shop {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ec-item {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 20px;
+  background-color: var(--md-sys-color-surface-container-lowest);
+}
+
+.ec-picture {
+  display: grid;
+  place-items: center;
+  height: 58px;
+  margin-bottom: 9px;
+  border-radius: 12px;
+  background-color: var(--tint-primary);
+  color: var(--md-sys-color-primary);
+}
+
+.ec-item.tone-tertiary .ec-picture {
+  background-color: var(--tint-tertiary);
+  color: var(--md-sys-color-tertiary);
+}
+
+.ec-item.tone-secondary .ec-picture {
+  background-color: var(--tint-secondary);
+  color: var(--md-sys-color-secondary);
+}
+
+.ec-picture .material-symbols-outlined {
+  font-size: 32px;
+  font-variation-settings: 'FILL' 1;
+}
+
+.ec-item strong {
+  padding-inline: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ec-kind {
+  padding-inline: 4px;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.ec-buy {
+  display: grid;
+  margin-top: 10px;
+}
+
+.ec-buy > * {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ec-price {
+  justify-content: space-between;
+  padding-inline: 14px 12px;
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.ec-price > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ec-bought {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.ec-bought .material-symbols-outlined {
+  font-size: 17px;
+  font-variation-settings: 'FILL' 1;
+}
+
+.ec-item:not(.bought) .ec-bought,
+.ec-item.bought .ec-price {
+  opacity: 0;
+  visibility: hidden;
+}
+
 /* ---- Motion ------------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1424,5 +1786,67 @@ body {
 
   .sn-new.pressed {
     scale: 0.94;
+  }
+
+  /* Levels: the ring follows the XP. */
+  .lv-ring {
+    transition: stroke-dashoffset 600ms var(--ease);
+  }
+
+  /* A new level starts from an empty ring, it doesn't wind back. */
+  [data-state='up'] .lv-ring {
+    transition: none;
+  }
+
+  .lv-star {
+    transition:
+      opacity 200ms var(--ease),
+      scale 500ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  [data-state='up'] .lv-level b {
+    animation: lv-up 500ms var(--ease);
+  }
+
+  @keyframes lv-up {
+    from { scale: 1.5; }
+  }
+
+  .lv-source,
+  .lv-source > * {
+    transition:
+      background-color 250ms var(--ease),
+      color 250ms var(--ease);
+  }
+
+  .lv-sources,
+  .lv-announce {
+    transition:
+      opacity 350ms var(--ease),
+      visibility 350ms,
+      translate 450ms var(--ease);
+  }
+
+  [data-state='up'] .lv-announce {
+    transition-delay: 250ms;
+  }
+
+  /* Economy */
+  .ec-price,
+  .ec-bought,
+  .g-waiting,
+  .g-taken {
+    transition:
+      opacity 250ms var(--ease),
+      visibility 250ms,
+      scale 150ms var(--ease);
+  }
+
+  .ec-item.pressed .ec-price {
+    scale: 0.94;
+  }
+
+  .ec-item.bought .ec-bought {
+    animation: pop 350ms var(--ease);
   }
 }

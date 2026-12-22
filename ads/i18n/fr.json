@@ -205,5 +205,44 @@
       "text": "Cette image a été modifiée avec des outils d'IA générative via {tool} ({issuer}).",
       "note": "Cette information provient de l'historique C2PA signé du fichier, vérifié cryptographiquement, qui atteste d'une modification par IA sans toujours préciser la zone concernée."
     }
+  },
+  "levels": {
+    "level": "Niveau",
+    "rank": "Rang",
+    "total": "XP totale",
+    "percent": "{value} %",
+    "next": "{current} / {needed} XP avant le niveau {level}",
+    "sources": {
+      "message": "Message",
+      "voice": "Vocal 10 min",
+      "bump": "Bump",
+      "starboard": "Starboard"
+    },
+    "levelUp": "Bravo {user}, tu passes au niveau {level} !",
+    "role": "Rôle obtenu :",
+    "roleName": "Pilier du serveur"
+  },
+  "economy": {
+    "giftWaiting": "Ton cadeau quotidien t'attend",
+    "giftTaken": "3 j d'affilée",
+    "take": "Prendre",
+    "buy": "Acheter",
+    "items": {
+      "role": {
+        "name": "Rôle VIP",
+        "kind": "Donné tout de suite",
+        "bought": "Rôle reçu"
+      },
+      "order": {
+        "name": "Portrait dessiné",
+        "kind": "Livré par l'équipe",
+        "bought": "Commandé"
+      },
+      "secret": {
+        "name": "Code mystère",
+        "kind": "Contenu caché",
+        "bought": "PIXEL-7K2"
+      }
+    }
   }
 }
