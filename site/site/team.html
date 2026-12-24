@@ -1,0 +1,81 @@
+---
+name: Team
+titleKey: team.pageTitle
+layout: default.html
+hasToc: false
+basePath: /team/
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.prefix }}/team/index.html"
+---
+
+{#- The Moddy team. The people and their roles come from
+    api.moddy.app/public/team (staff roles managed with the bot), see
+    src/pages/team-page.ts. Every string is in site/_data/i18n. -#}
+{% set c = locale.code %}
+
+{% inlinecss "home-page.css" %}
+{% inlinecss "team-page.css" %}
+
+<div class="home team">
+  <div class="bento">
+
+    <section class="card hero span-12"><span class="edge-caps" aria-hidden="true"><i class="cap-top"><b class="tl"></b><b class="tr"></b></i><span class="own"><b class="tl"></b><b class="tr"></b><b class="bl"></b><b class="br"></b></span><i class="cap-bottom"><b class="bl"></b><b class="br"></b></i></span>
+      <span class="shape shape-hexagon" aria-hidden="true"><span class="material-symbols-outlined">groups</span></span>
+      <h1>{{ 'team.title' | t(c) }}</h1>
+      <p>{{ 'team.text' | t(c) }}</p>
+    </section>
+
+    <!-- Loading, error or nobody: team-page.ts -->
+    <section class="card span-12" id="team-status" role="status" hidden
+      data-loading="{{ 'team.loading' | t(c) }}"
+      data-error="{{ 'team.error' | t(c) }}"
+      data-empty="{{ 'team.empty' | t(c) }}"><span class="edge-caps" aria-hidden="true"><i class="cap-top"><b class="tl"></b><b class="tr"></b></i><span class="own"><b class="tl"></b><b class="tr"></b><b class="bl"></b><b class="br"></b></span><i class="cap-bottom"><b class="bl"></b><b class="br"></b></i></span>
+      <p data-status-text></p>
+      <div class="card-actions">
+        <md-filled-tonal-button data-retry hidden>{{ 'team.retry' | t(c) }}</md-filled-tonal-button>
+      </div>
+    </section>
+
+    <section class="card span-12" data-section="management" hidden><span class="edge-caps" aria-hidden="true"><i class="cap-top"><b class="tl"></b><b class="tr"></b></i><span class="own"><b class="tl"></b><b class="tr"></b><b class="bl"></b><b class="br"></b></span><i class="cap-bottom"><b class="bl"></b><b class="br"></b></i></span>
+      <div class="card-head">
+        <span class="shape shape-square" aria-hidden="true"><span class="material-symbols-outlined">shield_person</span></span>
+        <h2>{{ 'team.sections.management' | t(c) }}</h2>
+      </div>
+      <ul class="people"></ul>
+    </section>
+
+    <section class="card span-12" data-section="moderation" hidden><span class="edge-caps" aria-hidden="true"><i class="cap-top"><b class="tl"></b><b class="tr"></b></i><span class="own"><b class="tl"></b><b class="tr"></b><b class="bl"></b><b class="br"></b></span><i class="cap-bottom"><b class="bl"></b><b class="br"></b></i></span>
+      <div class="card-head">
+        <span class="shape shape-pentagon tone-secondary" aria-hidden="true"><span class="material-symbols-outlined">gavel</span></span>
+        <h2>{{ 'team.sections.moderation' | t(c) }}</h2>
+      </div>
+      <ul class="people"></ul>
+    </section>
+
+    <section class="card span-12" data-section="support" hidden><span class="edge-caps" aria-hidden="true"><i class="cap-top"><b class="tl"></b><b class="tr"></b></i><span class="own"><b class="tl"></b><b class="tr"></b><b class="bl"></b><b class="br"></b></span><i class="cap-bottom"><b class="bl"></b><b class="br"></b></i></span>
+      <div class="card-head">
+        <span class="shape shape-hexagon tone-tertiary" aria-hidden="true"><span class="material-symbols-outlined">support_agent</span></span>
+        <h2>{{ 'team.sections.support' | t(c) }}</h2>
+      </div>
+      <ul class="people"></ul>
+    </section>
+
+    <section class="card span-12" data-section="communication" hidden><span class="edge-caps" aria-hidden="true"><i class="cap-top"><b class="tl"></b><b class="tr"></b></i><span class="own"><b class="tl"></b><b class="tr"></b><b class="bl"></b><b class="br"></b></span><i class="cap-bottom"><b class="bl"></b><b class="br"></b></i></span>
+      <div class="card-head">
+        <span class="shape shape-octagon tone-solid" aria-hidden="true"><span class="material-symbols-outlined">campaign</span></span>
+        <h2>{{ 'team.sections.communication' | t(c) }}</h2>
+      </div>
+      <ul class="people"></ul>
+    </section>
+
+  </div>
+</div>
+
+<script type="application/json" id="team-roles">
+  {{ 'team.roles' | tObject(c) | dump | safe }}
+</script>
+
+<script type="module" src="/js/pages/team-page.js?v={{ build.version }}"></script>

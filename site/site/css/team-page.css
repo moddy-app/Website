@@ -1,0 +1,87 @@
+/**
+ * Team page: one card per part of the team, one tile per person. Cards,
+ * shapes and colors come from home-page.css.
+ */
+
+.team .card-head {
+  gap: 16px;
+}
+
+.team .card-head h2 {
+  margin: 0;
+}
+
+.team .people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin: var(--space) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team .person {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 24px;
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.team .person img {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: var(--md-sys-color-secondary-container);
+}
+
+.team .person-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.team .person-name {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.team .person-handle {
+  font-size: var(--catalog-body-m-font-size);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.team .person-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team .person-roles li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .team .person {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .team .person img {
+    width: 52px;
+    height: 52px;
+  }
+}

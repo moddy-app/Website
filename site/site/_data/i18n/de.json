@@ -24,6 +24,7 @@
     "documentation": "Dokumentation",
     "commands": "Befehle",
     "changelog": "Changelog",
+    "team": "Team",
     "supportServer": "Support-Server",
     "legal": "Rechtliches",
     "terms": "Nutzungsbedingungen",
@@ -457,6 +458,31 @@
       "activeTextNoDate": "{servers} von {max} Premium-Servern genutzt.",
       "manage": "Abo verwalten",
       "dismiss": "Schließen"
+    }
+  },
+  "team": {
+    "pageTitle": "Team",
+    "title": "Das Moddy-Team",
+    "text": "Die Menschen, die Moddy entwickeln, moderieren und deine Fragen beantworten.",
+    "loading": "Team wird geladen…",
+    "error": "Das Team konnte nicht geladen werden.",
+    "empty": "Noch niemand anzuzeigen.",
+    "retry": "Erneut versuchen",
+    "sections": {
+      "management": "Leitung",
+      "moderation": "Moderation",
+      "support": "Support",
+      "communication": "Kommunikation"
+    },
+    "roles": {
+      "Manager": "Manager",
+      "Dev": "Entwicklung",
+      "Supervisor_Mod": "Leitung Moderation",
+      "Moderator": "Moderation",
+      "Supervisor_Sup": "Leitung Support",
+      "Support": "Support",
+      "Supervisor_Com": "Leitung Kommunikation",
+      "Communication": "Kommunikation"
     }
   },
   "discordEmbed": {

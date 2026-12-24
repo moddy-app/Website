@@ -24,6 +24,7 @@
     "documentation": "Documentação",
     "commands": "Comandos",
     "changelog": "Novidades",
+    "team": "Equipe",
     "supportServer": "Servidor de suporte",
     "legal": "Legal",
     "terms": "Termos de Serviço",
@@ -457,6 +458,31 @@
       "activeTextNoDate": "{servers} de {max} servidores premium em uso.",
       "manage": "Gerenciar assinatura",
       "dismiss": "Fechar"
+    }
+  },
+  "team": {
+    "pageTitle": "Equipe",
+    "title": "A equipe do Moddy",
+    "text": "As pessoas que desenvolvem o Moddy, fazem a moderação e respondem às suas perguntas.",
+    "loading": "Carregando a equipe…",
+    "error": "Não foi possível carregar a equipe.",
+    "empty": "Ninguém para mostrar por enquanto.",
+    "retry": "Tentar de novo",
+    "sections": {
+      "management": "Direção",
+      "moderation": "Moderação",
+      "support": "Suporte",
+      "communication": "Comunicação"
+    },
+    "roles": {
+      "Manager": "Gerência",
+      "Dev": "Desenvolvimento",
+      "Supervisor_Mod": "Supervisão de moderação",
+      "Moderator": "Moderação",
+      "Supervisor_Sup": "Supervisão de suporte",
+      "Support": "Suporte",
+      "Supervisor_Com": "Supervisão de comunicação",
+      "Communication": "Comunicação"
     }
   },
   "discordEmbed": {

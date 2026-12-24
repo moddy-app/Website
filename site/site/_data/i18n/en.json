@@ -24,6 +24,7 @@
     "documentation": "Documentation",
     "commands": "Commands",
     "changelog": "Changelog",
+    "team": "Team",
     "supportServer": "Support server",
     "legal": "Legal",
     "terms": "Terms of Service",
@@ -457,6 +458,31 @@
       "activeTextNoDate": "{servers} of {max} premium servers in use.",
       "manage": "Manage subscription",
       "dismiss": "Close"
+    }
+  },
+  "team": {
+    "pageTitle": "Team",
+    "title": "The Moddy team",
+    "text": "The people who build Moddy, moderate it and answer your questions.",
+    "loading": "Loading the team…",
+    "error": "The team could not be loaded.",
+    "empty": "Nobody to show yet.",
+    "retry": "Try again",
+    "sections": {
+      "management": "Management",
+      "moderation": "Moderation",
+      "support": "Support",
+      "communication": "Communication"
+    },
+    "roles": {
+      "Manager": "Manager",
+      "Dev": "Developer",
+      "Supervisor_Mod": "Moderation Supervisor",
+      "Moderator": "Moderator",
+      "Supervisor_Sup": "Support Supervisor",
+      "Support": "Support Agent",
+      "Supervisor_Com": "Communication Supervisor",
+      "Communication": "Communication"
     }
   },
   "discordEmbed": {
