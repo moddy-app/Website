@@ -468,21 +468,21 @@
     "error": "Não foi possível carregar a equipe.",
     "empty": "Ninguém para mostrar por enquanto.",
     "retry": "Tentar de novo",
-    "sections": {
-      "management": "Direção",
-      "moderation": "Moderação",
-      "support": "Suporte",
-      "communication": "Comunicação"
-    },
     "roles": {
+      "Admin": "Admin",
       "Manager": "Gerência",
       "Dev": "Desenvolvimento",
       "Supervisor_Mod": "Supervisão de moderação",
-      "Moderator": "Moderação",
       "Supervisor_Sup": "Supervisão de suporte",
-      "Support": "Suporte",
       "Supervisor_Com": "Supervisão de comunicação",
-      "Communication": "Comunicação"
+      "Moderator": "Moderação",
+      "Support": "Suporte",
+      "Communication": "Comunicação",
+      "Tester": "Testes",
+      "Docs": "Documentação",
+      "Compliance": "Conformidade",
+      "Recruit": "Em treinamento",
+      "Team": "Equipe"
     }
   },
   "discordEmbed": {

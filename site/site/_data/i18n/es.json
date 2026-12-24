@@ -468,21 +468,21 @@
     "error": "No se ha podido cargar el equipo.",
     "empty": "Todavía no hay nadie que mostrar.",
     "retry": "Reintentar",
-    "sections": {
-      "management": "Dirección",
-      "moderation": "Moderación",
-      "support": "Soporte",
-      "communication": "Comunicación"
-    },
     "roles": {
+      "Admin": "Admin",
       "Manager": "Manager",
       "Dev": "Desarrollo",
       "Supervisor_Mod": "Responsable de moderación",
-      "Moderator": "Moderación",
       "Supervisor_Sup": "Responsable de soporte",
-      "Support": "Soporte",
       "Supervisor_Com": "Responsable de comunicación",
-      "Communication": "Comunicación"
+      "Moderator": "Moderación",
+      "Support": "Soporte",
+      "Communication": "Comunicación",
+      "Tester": "Pruebas",
+      "Docs": "Documentación",
+      "Compliance": "Cumplimiento",
+      "Recruit": "En formación",
+      "Team": "Equipo"
     }
   },
   "discordEmbed": {

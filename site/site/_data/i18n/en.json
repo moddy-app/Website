@@ -468,21 +468,21 @@
     "error": "The team could not be loaded.",
     "empty": "Nobody to show yet.",
     "retry": "Try again",
-    "sections": {
-      "management": "Management",
-      "moderation": "Moderation",
-      "support": "Support",
-      "communication": "Communication"
-    },
     "roles": {
+      "Admin": "Admin",
       "Manager": "Manager",
       "Dev": "Developer",
       "Supervisor_Mod": "Moderation Supervisor",
-      "Moderator": "Moderator",
       "Supervisor_Sup": "Support Supervisor",
-      "Support": "Support Agent",
       "Supervisor_Com": "Communication Supervisor",
-      "Communication": "Communication"
+      "Moderator": "Moderator",
+      "Support": "Support Agent",
+      "Communication": "Communication",
+      "Tester": "Tester",
+      "Docs": "Documentation",
+      "Compliance": "Compliance",
+      "Recruit": "Recruit",
+      "Team": "Team"
     }
   },
   "discordEmbed": {

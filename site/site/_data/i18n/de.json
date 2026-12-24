@@ -468,21 +468,21 @@
     "error": "Das Team konnte nicht geladen werden.",
     "empty": "Noch niemand anzuzeigen.",
     "retry": "Erneut versuchen",
-    "sections": {
-      "management": "Leitung",
-      "moderation": "Moderation",
-      "support": "Support",
-      "communication": "Kommunikation"
-    },
     "roles": {
+      "Admin": "Admin",
       "Manager": "Manager",
       "Dev": "Entwicklung",
       "Supervisor_Mod": "Leitung Moderation",
-      "Moderator": "Moderation",
       "Supervisor_Sup": "Leitung Support",
-      "Support": "Support",
       "Supervisor_Com": "Leitung Kommunikation",
-      "Communication": "Kommunikation"
+      "Moderator": "Moderation",
+      "Support": "Support",
+      "Communication": "Kommunikation",
+      "Tester": "Test",
+      "Docs": "Dokumentation",
+      "Compliance": "Compliance",
+      "Recruit": "Anwärter",
+      "Team": "Team"
     }
   },
   "discordEmbed": {

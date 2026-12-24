@@ -468,21 +468,21 @@
     "error": "Impossible de charger l’équipe.",
     "empty": "Personne à afficher pour le moment.",
     "retry": "Réessayer",
-    "sections": {
-      "management": "Direction",
-      "moderation": "Modération",
-      "support": "Support",
-      "communication": "Communication"
-    },
     "roles": {
+      "Admin": "Admin",
       "Manager": "Manager",
       "Dev": "Développement",
       "Supervisor_Mod": "Responsable modération",
-      "Moderator": "Modération",
       "Supervisor_Sup": "Responsable support",
-      "Support": "Support",
       "Supervisor_Com": "Responsable communication",
-      "Communication": "Communication"
+      "Moderator": "Modération",
+      "Support": "Support",
+      "Communication": "Communication",
+      "Tester": "Test",
+      "Docs": "Documentation",
+      "Compliance": "Conformité",
+      "Recruit": "Recrue",
+      "Team": "Équipe"
     }
   },
   "discordEmbed": {
