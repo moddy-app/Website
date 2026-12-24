@@ -1,0 +1,30 @@
+---
+name: Job application
+titleKey: job.title
+layout: default.html
+clientI18n: true
+clientI18nKeys: [topbar, job]
+hideFooter: true
+hasToc: false
+noIndex: true
+noAnalytics: true
+permalink: job/index.html
+---
+
+{#- Served for /job/{server}/{position}/{member} (rewrite in both vercel.json):
+    one page for every language and every member, translated in the browser
+    like the 404. No analytics here: the address holds Discord ids. Everything
+    is drawn by src/pages/job-page.ts, with the style of the appeal page. -#}
+
+{% inlinecss "home-page.css" %}
+{% inlinecss "flow-page.css" %}
+
+<div class="flow-page">
+  <job-flow></job-flow>
+</div>
+
+<noscript>
+  <p>This page needs JavaScript.</p>
+</noscript>
+
+<script type="module" src="/js/pages/job-page.js?v={{ build.version }}"></script>

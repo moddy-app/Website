@@ -21,6 +21,10 @@
     {
       "source": "/appels/:guild(\\d+)/:user(\\d+)",
       "destination": "/appels/index.html"
+    },
+    {
+      "source": "/job/:guild(\\d+)/:position([a-z0-9-]+)/:user(\\d+)",
+      "destination": "/job/index.html"
     }
   ],
   "redirects": [
