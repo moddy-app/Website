@@ -19,7 +19,7 @@
     {% endif %}
     <!-- Use the 11ty data system to set the title -->
     <title>Moddy App{% if pageTitle %} - {{ pageTitle }}{% endif %}</title>
-    {#- Pages whose address identifies someone (/appels) send nothing out. #}
+    {#- Pages whose address identifies someone (/appels, /job) send nothing out. #}
     {% if not noAnalytics %}
       {% include "partials/google-analytics.html" %}
     {% endif %}
