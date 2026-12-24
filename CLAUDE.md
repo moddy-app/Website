@@ -41,7 +41,8 @@ Key files:
   served for every name by the `rewrites` of both `vercel.json`; `http-server`
   does not apply them. It has `dynamicPath: true` instead of `basePath`, so the
   language redirect keeps the name. Its content is typed by team members on the
-  bot (`/team page`): write it with `textContent`, never as HTML.
+  bot (`/team page`): write it with `textContent`, never as HTML. The banner
+  is the Discord one; without it the Moddy mark sits on the theme colour.
 - Script URLs in templates always end with `?v={{ build.version }}`: the entry
   scripts keep their name between deployments and the CDN caches them for hours
   in the browser, so without it a returning visitor runs old JS on new HTML.

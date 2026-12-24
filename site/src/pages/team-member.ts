@@ -52,7 +52,9 @@ function show(page: Page) {
 
   const banner = part<HTMLImageElement>('banner');
   banner.hidden = !page.banner_url;
-  if (page.banner_url) banner.src = `${API}${page.banner_url}`;
+  if (page.banner_url) banner.src = page.banner_url;
+  // A picture Discord no longer serves leaves the default banner.
+  banner.onerror = () => (banner.hidden = true);
   part<HTMLImageElement>('avatar').src = page.avatar_url;
   part('name').textContent = page.name;
   part('handle').textContent = `@${page.username}`;
