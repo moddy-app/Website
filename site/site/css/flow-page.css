@@ -1,0 +1,494 @@
+/* The member forms: sanction appeal (appeals.html) and job application
+   (job.html). Same cards, steps, review and confirmation. */
+
+.flow-page {
+  display: grid;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: calc(100svh - var(--site-banner-height, 0px) - var(--catalog-top-app-bar-height) - var(--page-gap));
+  padding-bottom: var(--page-gap);
+}
+
+.flow-page > * {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.flow-page .home {
+  width: 100%;
+  max-width: 1040px;
+}
+
+.flow-page .home.flow-narrow {
+  max-width: 640px;
+}
+
+.flow-loading {
+  display: flex;
+  justify-content: center;
+}
+
+.flow-page .card h1 {
+  font-size: clamp(32px, 4vw, 44px);
+}
+
+.flow-notice {
+  align-items: flex-start;
+}
+
+.flow-server {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.flow-server img {
+  flex-shrink: 0;
+  border-radius: 18px;
+  object-fit: cover;
+}
+
+.flow-server strong {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ summary */
+
+.flow-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: var(--space) 0 0;
+}
+
+.flow-facts > div {
+  padding: 12px 16px;
+  border-radius: var(--catalog-shape-l);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.flow-facts dt {
+  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.flow-facts dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.flow-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: var(--space) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.flow-steps li.current {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 600;
+}
+
+.flow-dot {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--md-sys-color-surface-container);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-steps li.current .flow-dot {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.flow-steps li.done .flow-dot {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.flow-dot .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.flow-side .card-actions {
+  padding-top: var(--space);
+}
+
+/* --------------------------------------------------------------- main */
+
+.flow-main {
+  min-height: 520px;
+  scroll-margin-top: calc(var(--catalog-top-app-bar-height) + var(--page-gap));
+}
+
+.flow-step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.flow-step > .shape,
+.flow-step > .flow-state {
+  align-self: flex-start;
+}
+
+.flow-step h1:focus,
+.flow-step h2:focus {
+  outline: none;
+}
+
+.flow-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--space);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+md-linear-progress {
+  width: 100%;
+  --md-linear-progress-track-height: 8px;
+  --md-linear-progress-active-indicator-height: 8px;
+  --md-linear-progress-track-shape: 999px;
+}
+
+.flow-questions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  margin-top: var(--space);
+}
+
+.flow-question {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.flow-question md-outlined-text-field {
+  width: 100%;
+  resize: vertical;
+  font-weight: 400;
+  --md-outlined-text-field-container-shape: 16px;
+}
+
+/* Questions answered by picking (job applications). */
+.flow-choice-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.flow-choice-group legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.flow-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.flow-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px 4px 8px;
+  border-radius: var(--catalog-shape-l);
+  background-color: var(--md-sys-color-surface-container);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.flow-option:hover {
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.flow-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.flow-clear {
+  align-self: flex-start;
+}
+
+.flow-optional {
+  font-weight: 400;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.flow-field-error {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--md-sys-color-error);
+}
+
+.card .flow-section-text {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.card-actions.flow-nav {
+  justify-content: space-between;
+}
+
+.card .flow-rows {
+  margin-top: var(--space);
+}
+
+.flow-rows .row {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.flow-rows .row > span:not(.shape) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.flow-rows .row-body > span {
+  font-size: 14px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.flow-review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: var(--space);
+}
+
+.flow-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flow-asked,
+.flow-answer {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.flow-asked {
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.flow-answer {
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.flow-review + .flow-nav + md-linear-progress {
+  margin-top: 16px;
+}
+
+.card .flow-reply {
+  margin-top: var(--space);
+}
+
+.card .flow-small {
+  margin-top: var(--space);
+  font-size: 14px;
+}
+
+.card .flow-error {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 16px;
+  color: var(--md-sys-color-error);
+}
+
+/* -------------------------------------------------------------- state */
+
+.flow-state {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  height: 32px;
+  padding-inline: 10px 14px;
+  border-radius: 999px;
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.flow-state .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.flow-state.open,
+.flow-state.accepted {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.flow-state.refused {
+  background-color: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
+/* ------------------------------------------------------------ chooser */
+
+.flow-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: var(--space);
+}
+
+.flow-choice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: var(--catalog-shape-l);
+  background-color: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.flow-choice:hover {
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.flow-choice:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.flow-choice-body {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.flow-choice-body span,
+.flow-choice-body small {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* -------------------------------------------------------- confirmation */
+
+.flow-sent {
+  align-items: stretch;
+  text-align: center;
+}
+
+.flow-sent > p {
+  margin-inline: auto;
+}
+
+.flow-sent .flow-rows {
+  text-align: start;
+}
+
+.flow-sent .card-actions {
+  justify-content: center;
+}
+
+.flow-burst {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.flow-burst .shape.tone-solid {
+  --shape-size: 112px;
+}
+
+.flow-burst .shape.tone-solid .material-symbols-outlined {
+  font-size: 56px;
+}
+
+@media (max-width: 1100px) {
+  .flow-page .home {
+    max-width: 640px;
+  }
+
+  .flow-main {
+    min-height: 0;
+  }
+
+  /* Stacked, the form comes first: the steps it is at are already in its
+     own progress bar. */
+  .flow-side.in-form {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-step,
+  .flow-sent > * {
+    animation: flow-in 300ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .flow-sent > .edge-caps {
+    animation: none;
+  }
+
+  .flow-burst .shape.tone-solid {
+    animation: flow-pop 500ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+}
+
+@keyframes flow-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes flow-pop {
+  from {
+    transform: scale(0.6) rotate(-45deg);
+  }
+}
