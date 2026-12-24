@@ -468,6 +468,11 @@
     "error": "The team could not be loaded.",
     "empty": "Nobody to show yet.",
     "retry": "Try again",
+    "member": {
+      "back": "All the team",
+      "error": "This page could not be loaded.",
+      "missing": "There is no one here."
+    },
     "roles": {
       "Admin": "Admin",
       "Manager": "Manager",

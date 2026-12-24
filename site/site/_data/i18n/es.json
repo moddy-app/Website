@@ -468,6 +468,11 @@
     "error": "No se ha podido cargar el equipo.",
     "empty": "Todavía no hay nadie que mostrar.",
     "retry": "Reintentar",
+    "member": {
+      "back": "Todo el equipo",
+      "error": "No se ha podido cargar esta página.",
+      "missing": "Esta página no existe."
+    },
     "roles": {
       "Admin": "Admin",
       "Manager": "Manager",

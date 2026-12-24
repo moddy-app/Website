@@ -34,6 +34,8 @@
       {% endfor %}
       <link rel="alternate" hreflang="x-default" href="https://moddy.app{{ basePath }}" />
       {% include "partials/locale-redirect.html" %}
+    {% elif dynamicPath %}
+      {% include "partials/locale-redirect.html" %}
     {% endif %}
     <!-- Inlines the global css in site/css/global.css -->
     {% inlinecss "global.css" %}

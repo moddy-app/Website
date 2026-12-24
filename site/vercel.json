@@ -18,6 +18,16 @@
     ]
   },
   "devCommand": "npm run dev",
+  "rewrites": [
+    {
+      "source": "/team/:slug",
+      "destination": "/team/member/index.html"
+    },
+    {
+      "source": "/:lang(fr|es|pt-br|de)/team/:slug",
+      "destination": "/:lang/team/member/index.html"
+    }
+  ],
   "redirects": [
     {
       "source": "/install",

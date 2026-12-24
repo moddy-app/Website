@@ -1,0 +1,53 @@
+---
+name: Team member
+titleKey: team.pageTitle
+layout: default.html
+hasToc: false
+dynamicPath: true
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.prefix }}/team/member/index.html"
+---
+
+{#- A member's own page. One static page per language: vercel.json serves it
+    for every /team/<name>, and src/pages/team-member.ts fills it from
+    api.moddy.app/public/team/<name>. -#}
+{% set c = locale.code %}
+
+{% inlinecss "home-page.css" %}
+{% inlinecss "team-page.css" %}
+
+<div class="home team member-page">
+  <a class="member-back" href="{{ locale.prefix }}/team/">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    {{ 'team.member.back' | t(c) }}
+  </a>
+
+  <section class="card" id="member-status" role="status" hidden
+    data-loading="{{ 'team.loading' | t(c) }}"
+    data-error="{{ 'team.member.error' | t(c) }}"
+    data-missing="{{ 'team.member.missing' | t(c) }}">
+    <p data-status-text></p>
+    <div class="card-actions">
+      <md-filled-tonal-button data-retry hidden>{{ 'team.retry' | t(c) }}</md-filled-tonal-button>
+    </div>
+  </section>
+
+  <article id="member" hidden>
+    <div class="member-banner"><img data-banner alt="" hidden></div>
+    <img class="member-avatar" data-avatar alt="" width="160" height="160">
+    <h1 data-name></h1>
+    <p class="member-handle" data-handle></p>
+    <div class="member-badges" data-badges></div>
+    <p class="member-bio" data-bio></p>
+    <ul class="member-links" data-links></ul>
+  </article>
+</div>
+
+<script type="application/json" id="team-roles">
+  {{ 'team.roles' | tObject(c) | dump | safe }}
+</script>
+
+<script type="module" src="/js/pages/team-member.js?v={{ build.version }}"></script>

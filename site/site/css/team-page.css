@@ -108,3 +108,203 @@
     flex-basis: 100%;
   }
 }
+
+/* Badges name their role on hover, focus or tap. */
+
+.team .badge-tip {
+  position: relative;
+  border-radius: 8px;
+  cursor: default;
+}
+
+.team .badge-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  z-index: 2;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background-color: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%);
+}
+
+.team .badge-tip:hover::after,
+.team .badge-tip:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* A tile opens the person's page; its badges stay above that link. */
+
+.team .person {
+  position: relative;
+}
+
+.team a.person-name {
+  color: inherit;
+  text-decoration: none;
+}
+
+.team a.person-name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+}
+
+.team .person:hover {
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.team .person:has(a:focus-visible) {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.team .person .person-badges {
+  position: relative;
+  z-index: 1;
+}
+
+/* A member's own page: banner, avatar over its corner, big name. */
+
+.member-page {
+  --member-avatar: 160px;
+  box-sizing: border-box;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+.member-page [hidden] {
+  display: none !important;
+}
+
+.member-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--page-gap);
+  color: var(--md-sys-color-on-surface-variant);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.member-back:hover {
+  color: var(--md-sys-color-on-surface);
+}
+
+.member-back .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.member-banner {
+  aspect-ratio: 5 / 2;
+  overflow: hidden;
+  border-radius: 28px;
+  background-color: var(--md-sys-color-secondary-container);
+}
+
+.member-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.member-avatar {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: var(--member-avatar);
+  height: var(--member-avatar);
+  margin: calc(var(--member-avatar) / -2) 0 0 24px;
+  border: 7px solid var(--md-sys-color-surface-container);
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: var(--md-sys-color-secondary-container);
+}
+
+.member-page h1 {
+  margin: 24px 0 0;
+  font-size: clamp(48px, 10vw, 104px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.member-handle {
+  margin: 8px 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.member-page .person-badges {
+  display: inline-flex;
+  margin-top: 16px;
+}
+
+.member-bio {
+  max-width: 640px;
+  margin: 24px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--md-sys-color-on-surface-variant);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.member-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background-color: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.member-links a:hover {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.member-links .material-symbols-outlined {
+  font-size: 18px;
+}
+
+@media (max-width: 600px) {
+  .member-page {
+    --member-avatar: 112px;
+  }
+
+  .member-banner {
+    aspect-ratio: 2 / 1;
+    border-radius: 20px;
+  }
+
+  .member-avatar {
+    margin-left: 12px;
+    border-width: 5px;
+  }
+}
