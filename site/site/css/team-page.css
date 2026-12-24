@@ -248,7 +248,7 @@
   background-color: var(--md-sys-color-secondary-container);
 }
 
-.member-page h1 {
+.member-page h1[data-name] {
   margin: 24px 0 0;
   font-size: clamp(48px, 10vw, 104px);
   font-weight: 700;
@@ -273,8 +273,117 @@
   font-size: 18px;
   line-height: 1.6;
   color: var(--md-sys-color-on-surface-variant);
-  white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+/* The markdown of the text (src/team/markdown.ts). */
+
+.member-bio > * {
+  margin: 0 0 12px;
+}
+
+.member-bio > :last-child {
+  margin-bottom: 0;
+}
+
+.member-bio :is(h1, h2, h3, h4, h5, h6, strong) {
+  color: var(--md-sys-color-on-surface);
+}
+
+.member-bio :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.member-bio h1 {
+  font-size: 28px;
+}
+
+.member-bio h2 {
+  font-size: 23px;
+}
+
+.member-bio :is(h3, h4, h5, h6) {
+  font-size: 19px;
+}
+
+.member-bio > :first-child {
+  margin-top: 0;
+}
+
+.member-bio :is(ul, ol) {
+  padding-left: 24px;
+}
+
+.member-bio :is(li > p, li > ul, li > ol, blockquote > p) {
+  margin: 0;
+}
+
+.member-bio a {
+  color: var(--md-sys-color-primary);
+}
+
+.member-bio blockquote {
+  padding-left: 14px;
+  border-left: 4px solid var(--md-sys-color-outline-variant);
+}
+
+.member-bio :is(code, pre) {
+  border-radius: 8px;
+  background-color: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.member-bio code {
+  padding: 2px 6px;
+}
+
+.member-bio pre {
+  padding: 14px 16px;
+  overflow-x: auto;
+}
+
+.member-bio pre code {
+  padding: 0;
+  font-size: 1em;
+}
+
+.member-bio .subtext {
+  font-size: 14px;
+}
+
+.member-bio hr {
+  border: 0;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.member-bio table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.member-bio :is(th, td) {
+  padding: 6px 12px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.member-bio .spoiler {
+  border-radius: 4px;
+  background-color: var(--md-sys-color-secondary-container);
+}
+
+.member-bio .spoiler:not(:focus) {
+  background-color: var(--md-sys-color-on-surface-variant);
+  color: transparent;
+  cursor: pointer;
+}
+
+.member-bio .spoiler:not(:focus) * {
+  visibility: hidden;
 }
 
 .member-links {

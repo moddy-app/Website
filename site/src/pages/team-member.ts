@@ -1,6 +1,7 @@
 // A member's own page (/team/<name>): one static page for everybody, filled
 // from the API with the name found in the address.
 
+import {renderMarkdown} from '../team/markdown.js';
 import {badges, element, Member} from '../team/shared.js';
 
 interface Page extends Member {
@@ -46,7 +47,7 @@ function externalLink(link: {label: string; url: string}) {
   return item;
 }
 
-/** Everything here was typed by a person: text only, never HTML. */
+/** Everything here was typed by a person: text, or markdown with HTML off. */
 function show(page: Page) {
   document.title = `Moddy App - ${page.name}`;
 
@@ -61,7 +62,7 @@ function show(page: Page) {
   part('badges').replaceChildren(badges(page.roles));
 
   const bio = part('bio');
-  bio.textContent = page.bio;
+  bio.innerHTML = page.bio ? renderMarkdown(page.bio) : '';
   bio.hidden = !page.bio;
 
   const links = page.links.filter((link) => link.url.startsWith('https://'));
