@@ -8,16 +8,14 @@ export interface Member {
   roles: string[];
 }
 
-// Staff role -> picture of its badge in /images/badges.
+// Staff role -> picture of its badge in /images/badges. A role without a
+// picture of its own yet is left out: no badge rather than another role's.
 const BADGES: Record<string, string> = {
   Admin: 'nova',
   Manager: 'orion',
   Dev: 'kernel',
-  Supervisor_Mod: 'pixel',
   Moderator: 'pixel',
-  Supervisor_Sup: 'lune',
   Support: 'lune',
-  Supervisor_Com: 'echo',
   Communication: 'echo',
   Tester: 'glitch',
   Docs: 'plume',
@@ -53,7 +51,7 @@ export function picture(className: string, src: string, size: number) {
 }
 
 /**
- * One badge per department (a supervisor's and a member's are the same), each
+ * One badge per picture, each
  * naming its role on hover, focus or tap.
  */
 export function badges(roles: string[]) {

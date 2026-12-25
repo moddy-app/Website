@@ -13,11 +13,11 @@ const prefix = teamCard.dataset.prefix ?? '';
 // The departments, highest first. A person is listed once, in the highest one
 // their roles reach.
 const GROUPS: [string, string[]][] = [
-  ['leadership', ['Admin', 'Manager']],
-  ['development', ['Dev']],
-  ['moderation', ['Supervisor_Mod', 'Moderator']],
-  ['support', ['Supervisor_Sup', 'Support']],
-  ['communication', ['Supervisor_Com', 'Communication', 'Docs']],
+  ['leadership', ['Admin', 'Manager', 'Team_Manager']],
+  ['development', ['Product_Manager', 'Dev']],
+  ['moderation', ['Moderator']],
+  ['support', ['Support']],
+  ['communication', ['Community_Manager', 'Communication', 'Docs']],
   ['team', ['Tester', 'Compliance', 'Recruit', 'Team']],
 ];
 const groupLabels: Record<string, string> = JSON.parse(
