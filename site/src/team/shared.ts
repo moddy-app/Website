@@ -8,11 +8,13 @@ export interface Member {
   roles: string[];
 }
 
-// Staff role -> picture of its badge in /images/badges. A role without a
-// picture of its own yet is left out: no badge rather than another role's.
+// Staff role -> picture of its badge in /images/badges.
 const BADGES: Record<string, string> = {
   Admin: 'nova',
   Manager: 'orion',
+  Product_Manager: 'product_manager',
+  Team_Manager: 'team_manager',
+  Community_Manager: 'community_manager',
   Dev: 'kernel',
   Moderator: 'pixel',
   Support: 'lune',
