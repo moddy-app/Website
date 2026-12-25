@@ -461,6 +461,18 @@
     }
   },
   "team": {
+    "preview": {
+      "page": "See the page",
+      "list": "Meet the team"
+    },
+    "groups": {
+      "leadership": "Leadership",
+      "development": "Development",
+      "moderation": "Moderation",
+      "support": "Support",
+      "communication": "Communication",
+      "team": "Team"
+    },
     "pageTitle": "Team",
     "title": "The Moddy team",
     "text": "The people who build Moddy, moderate it and answer your questions.",

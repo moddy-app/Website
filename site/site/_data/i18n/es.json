@@ -461,6 +461,18 @@
     }
   },
   "team": {
+    "preview": {
+      "page": "Ver la página",
+      "list": "Ver el equipo"
+    },
+    "groups": {
+      "leadership": "Dirección",
+      "development": "Desarrollo",
+      "moderation": "Moderación",
+      "support": "Soporte",
+      "communication": "Comunicación",
+      "team": "Equipo"
+    },
     "pageTitle": "Equipo",
     "title": "El equipo de Moddy",
     "text": "Las personas que desarrollan Moddy, lo moderan y responden a tus preguntas.",

@@ -28,6 +28,9 @@
     {% if discordEmbed %}
       {{ loc.code | discordEmbedHead | safe }}
     {% endif %}
+    {% if teamEmbed %}
+      {{ loc.code | teamEmbedHead | safe }}
+    {% endif %}
     {% if basePath %}
       {% for l in locales %}
         <link rel="alternate" hreflang="{{ l.lang }}" href="https://moddy.app{{ l.prefix }}{{ basePath }}" />

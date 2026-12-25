@@ -3,6 +3,18 @@
  * edge of the tile. Cards and colors come from home-page.css.
  */
 
+.team .group + .group {
+  margin-top: 36px;
+}
+
+.team .group-title {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
 .team .people {
   --avatar: 88px;
   --people-gap: 24px;

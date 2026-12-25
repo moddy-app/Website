@@ -10,6 +10,38 @@ const teamCard = document.querySelector<HTMLElement>('#team-members')!;
 // "" or "/fr": a member's page stays in the visitor's language.
 const prefix = teamCard.dataset.prefix ?? '';
 
+// The departments, highest first. A person is listed once, in the highest one
+// their roles reach.
+const GROUPS: [string, string[]][] = [
+  ['leadership', ['Admin', 'Manager']],
+  ['development', ['Dev']],
+  ['moderation', ['Supervisor_Mod', 'Moderator']],
+  ['support', ['Supervisor_Sup', 'Support']],
+  ['communication', ['Supervisor_Com', 'Communication', 'Docs']],
+  ['team', ['Tester', 'Compliance', 'Recruit', 'Team']],
+];
+const groupLabels: Record<string, string> = JSON.parse(
+  document.querySelector('#team-groups')?.textContent || '{}',
+);
+
+function groupOf(member: Member) {
+  const group = GROUPS.find(([, roles]) => member.roles.some((role) => roles.includes(role)));
+  return group ? group[0] : 'team';
+}
+
+/** One titled section per department that has someone. */
+function sections(members: Member[]) {
+  return GROUPS.flatMap(([group]) => {
+    const inGroup = members.filter((member) => groupOf(member) === group);
+    if (!inGroup.length) return [];
+    const section = element('section', 'group');
+    const people = element('ul', 'people');
+    people.append(...inGroup.map(personTile));
+    section.append(element('h2', 'group-title', groupLabels[group] ?? group), people);
+    return [section];
+  });
+}
+
 function showStatus(state: 'loading' | 'error' | 'empty') {
   statusText.textContent = status.dataset[state] ?? '';
   retry.hidden = state !== 'error';
@@ -53,7 +85,7 @@ async function loadTeam() {
     return;
   }
 
-  teamCard.querySelector('.people')!.replaceChildren(...members.map(personTile));
+  teamCard.querySelector('.groups')!.replaceChildren(...sections(members));
   teamCard.hidden = !members.length;
   if (members.length) status.hidden = true;
   else showStatus('empty');

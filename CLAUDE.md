@@ -36,7 +36,9 @@ Key files:
   files). Built into the page (`discordEmbed: true`) and, when Discord fetches a home
   page with a query string, served by `site/proxy.js` (Vercel Routing Middleware,
   `proxy` in both `vercel.json`): `?lang=` picks the language, the buttons keep the
-  query string.
+  query string. The team pages have previews too: `teamEmbed: true` writes the
+  list's into `/team`; for `/team/<name>`, `proxy.js` builds one from
+  `api.moddy.app/public/team/<name>` (buttons in `team.preview` of the i18n files).
 - `/team/<name>` is one static page (`site/team-member.html`, one per language)
   served for every name by the `rewrites` of both `vercel.json`; `http-server`
   does not apply them. It has `dynamicPath: true` instead of `basePath`, so the

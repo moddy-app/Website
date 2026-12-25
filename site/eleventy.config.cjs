@@ -61,6 +61,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('discordEmbedHead', (code) =>
     discordEmbed.homeEmbedHead(code, discordEmbed.homeUrl(code)),
   );
+  // Discord link preview of the team page, in that page's language
+  eleventyConfig.addFilter('teamEmbedHead', (code) => discordEmbed.teamEmbedHead(code));
   // list of our transforms that we want to apply to markdown links.
   mdMarkdown(eleventyConfig, []);
 

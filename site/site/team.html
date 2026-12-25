@@ -4,6 +4,7 @@ titleKey: team.pageTitle
 layout: default.html
 hasToc: false
 basePath: /team/
+teamEmbed: true
 pagination:
   data: locales
   size: 1
@@ -40,7 +41,7 @@ permalink: "{{ locale.prefix }}/team/index.html"
     </section>
 
     <section class="card span-12" id="team-members" data-prefix="{{ locale.prefix }}" hidden><span class="edge-caps" aria-hidden="true"><i class="cap-top"><b class="tl"></b><b class="tr"></b></i><span class="own"><b class="tl"></b><b class="tr"></b><b class="bl"></b><b class="br"></b></span><i class="cap-bottom"><b class="bl"></b><b class="br"></b></i></span>
-      <ul class="people"></ul>
+      <div class="groups"></div>
     </section>
 
   </div>
@@ -48,6 +49,10 @@ permalink: "{{ locale.prefix }}/team/index.html"
 
 <script type="application/json" id="team-roles">
   {{ 'team.roles' | tObject(c) | dump | safe }}
+</script>
+
+<script type="application/json" id="team-groups">
+  {{ 'team.groups' | tObject(c) | dump | safe }}
 </script>
 
 <script type="module" src="/js/pages/team-page.js?v={{ build.version }}"></script>

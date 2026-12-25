@@ -14,7 +14,12 @@
       "/pt-br",
       "/pt-br/",
       "/de",
-      "/de/"
+      "/de/",
+      "/team/:slug",
+      "/fr/team/:slug",
+      "/es/team/:slug",
+      "/pt-br/team/:slug",
+      "/de/team/:slug"
     ]
   },
   "devCommand": "npm run dev",

@@ -1,6 +1,9 @@
 /**
  * Vercel Routing Middleware (`proxy` in vercel.json), run on the home pages
- * only (`proxy.matcher` in vercel.json).
+ * and the team members' pages only (`proxy.matcher` in vercel.json).
+ *
+ * A member's page is one static file filled in the browser, which Discord does
+ * not run: it gets a preview built from the member's public page instead.
  *
  * When Discord fetches a home page with a query string, it gets a preview
  * built from that query string: `?lang=` picks the language of the component
@@ -15,19 +18,14 @@
 
 const discordEmbed = require('./eleventy-helpers/discord-embed.cjs');
 
+const API = 'https://api.moddy.app';
+
 // What `next()` from @vercel/functions returns: serve the page as usual.
 function next() {
   return new Response(null, {headers: {'x-middleware-next': '1'}});
 }
 
-function proxy(request) {
-  const url = new URL(request.url);
-  const userAgent = request.headers.get('user-agent') || '';
-  if (!url.search || !/discordbot/i.test(userAgent)) return next();
-  if (request.method !== 'GET' && request.method !== 'HEAD') return next();
-  if (!discordEmbed.localeForPath(url.pathname)) return next();
-
-  const html = discordEmbed.homePreviewPage(url.pathname, url.searchParams);
+function preview(request, html) {
   return new Response(request.method === 'HEAD' ? null : html, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
@@ -36,6 +34,34 @@ function proxy(request) {
       vary: 'user-agent',
     },
   });
+}
+
+/** A team member's preview, built from their public page. */
+async function memberPreview(request, {code, slug}, params) {
+  try {
+    // Discord gives up after ten seconds, pictures included.
+    const response = await fetch(`${API}/public/team/${encodeURIComponent(slug)}`, {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) return next();
+    const language = discordEmbed.resolveLocale(params.get('lang'), code);
+    return preview(request, discordEmbed.memberPreviewPage(language, await response.json()));
+  } catch {
+    return next();
+  }
+}
+
+function proxy(request) {
+  const url = new URL(request.url);
+  const userAgent = request.headers.get('user-agent') || '';
+  if (!/discordbot/i.test(userAgent)) return next();
+  if (request.method !== 'GET' && request.method !== 'HEAD') return next();
+
+  const member = discordEmbed.memberRoute(url.pathname);
+  if (member) return memberPreview(request, member, url.searchParams);
+
+  if (!url.search || !discordEmbed.localeForPath(url.pathname)) return next();
+  return preview(request, discordEmbed.homePreviewPage(url.pathname, url.searchParams));
 }
 
 module.exports = proxy;
