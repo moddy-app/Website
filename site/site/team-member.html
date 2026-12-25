@@ -35,14 +35,29 @@ permalink: "{{ locale.prefix }}/team/member/index.html"
     </div>
   </section>
 
-  <article id="member" hidden>
-    <div class="member-banner"><img data-banner alt="" hidden></div>
-    <img class="member-avatar" data-avatar alt="" width="160" height="160">
-    <h1 data-name></h1>
-    <p class="member-handle" data-handle></p>
-    <div class="member-badges" data-badges></div>
-    <div class="member-bio" data-bio></div>
-    <ul class="member-links" data-links></ul>
+  <article id="member" class="bento" hidden>
+    <header class="card member-profile">
+      <div class="member-banner"><img data-banner alt="" hidden></div>
+      <div class="member-identity">
+        <img class="member-avatar" data-avatar alt="" width="104" height="104">
+        <div class="member-title">
+          <div class="member-name-row">
+            <h1 data-name></h1>
+            <div data-name-badges></div>
+          </div>
+          <p class="member-handle" data-handle></p>
+        </div>
+        <ul class="member-links" data-links></ul>
+      </div>
+    </header>
+
+    <section class="card" data-about>
+      <div class="card-head">
+        <span class="shape small shape-square" aria-hidden="true"><span class="material-symbols-outlined">person</span></span>
+        <h2>{{ 'team.member.aboutTitle' | t(c) }}</h2>
+      </div>
+      <div class="member-bio" data-bio></div>
+    </section>
   </article>
 </div>
 

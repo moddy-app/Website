@@ -59,11 +59,12 @@ function show(page: Page) {
   part<HTMLImageElement>('avatar').src = page.avatar_url;
   part('name').textContent = page.name;
   part('handle').textContent = `@${page.username}`;
-  part('badges').replaceChildren(badges(page.roles));
+  part('name-badges').replaceChildren(badges(page.roles));
 
   const bio = part('bio');
   bio.innerHTML = page.bio ? renderMarkdown(page.bio) : '';
-  bio.hidden = !page.bio;
+  // Nothing written: no empty card.
+  part('about').hidden = !page.bio;
 
   const links = page.links.filter((link) => link.url.startsWith('https://'));
   part('links').replaceChildren(...links.map(externalLink));

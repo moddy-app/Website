@@ -482,6 +482,7 @@
     "retry": "Try again",
     "member": {
       "back": "All the team",
+      "aboutTitle": "About",
       "error": "This page could not be loaded.",
       "missing": "There is no one here."
     },

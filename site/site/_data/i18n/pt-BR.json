@@ -482,6 +482,7 @@
     "retry": "Tentar de novo",
     "member": {
       "back": "Toda a equipe",
+      "aboutTitle": "Sobre mim",
       "error": "Não foi possível carregar esta página.",
       "missing": "Esta página não existe."
     },

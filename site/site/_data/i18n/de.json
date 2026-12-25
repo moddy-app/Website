@@ -482,6 +482,7 @@
     "retry": "Erneut versuchen",
     "member": {
       "back": "Das ganze Team",
+      "aboutTitle": "Über mich",
       "error": "Diese Seite konnte nicht geladen werden.",
       "missing": "Diese Seite gibt es nicht."
     },
