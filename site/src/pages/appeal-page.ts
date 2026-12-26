@@ -83,21 +83,19 @@ const STALE = [
   'case_not_found',
 ];
 
-const STATE_ICONS: Record<ItemState, string> = {
-  open: 'gavel',
-  pending: 'hourglass_top',
-  refused: 'close',
-  accepted: 'check',
-};
-
 const CAPS = html`<span class="edge-caps" aria-hidden="true"><i class="cap-top"><b class="tl"></b><b class="tr"></b></i><span class="own"><b class="tl"></b><b class="tr"></b><b class="bl"></b><b class="br"></b></span><i class="cap-bottom"><b class="bl"></b><b class="br"></b></i></span>`;
 
 function card(classes: string, content: unknown): TemplateResult {
   return html`<section class="card ${classes}">${CAPS}${content}</section>`;
 }
 
-function shape(polygon: string, tone: string, icon: string): TemplateResult {
-  return html`<span class="shape shape-${polygon} ${tone}" aria-hidden="true"><span class="material-symbols-outlined">${icon}</span></span>`;
+/** The one shape of a screen: what it is about. Everything else is a plain icon. */
+function shape(tone: string, icon: string): TemplateResult {
+  return html`<span class="shape shape-hexagon ${tone}" aria-hidden="true"><span class="material-symbols-outlined">${icon}</span></span>`;
+}
+
+function symbol(icon: string): TemplateResult {
+  return html`<span class="material-symbols-outlined" aria-hidden="true">${icon}</span>`;
 }
 
 @customElement('appeal-flow')
@@ -429,21 +427,21 @@ export class AppealFlow extends LitElement {
       </div>`;
     }
     if (this.view === 'signedOut') {
-      return this.notice('hexagon', 'tone-solid', 'gavel', this.t('signInTitle'), this.t('signInText'),
+      return this.notice('tone-solid', 'gavel', this.t('signInTitle'), this.t('signInText'),
         html`<md-filled-button @click=${this.signIn}>${this.t('signIn')}</md-filled-button>`);
     }
     if (this.view === 'wrongAccount') {
-      return this.notice('octagon', 'tone-tertiary', 'person_off', this.t('wrongTitle'),
+      return this.notice('tone-secondary', 'person_off', this.t('wrongTitle'),
         this.t('wrongText', {user: `@${this.user?.username ?? ''}`}),
         html`<md-filled-button @click=${this.switchAccount}>${this.t('switchAccount')}</md-filled-button>`);
     }
     if (this.view === 'error') {
-      return this.notice('pentagon', 'tone-secondary', 'cloud_off', this.t('errorTitle'),
+      return this.notice('tone-secondary', 'cloud_off', this.t('errorTitle'),
         this.t('errorText'),
         html`<md-filled-button @click=${this.load}>${this.t('retry')}</md-filled-button>`);
     }
     if (this.view === 'empty') {
-      return this.notice('square', 'tone-secondary', 'task_alt', this.t('emptyTitle'),
+      return this.notice('tone-secondary', 'task_alt', this.t('emptyTitle'),
         this.t('emptyText'), this.homeButton());
     }
     if (!this.item) return this.chooser();
@@ -465,12 +463,12 @@ export class AppealFlow extends LitElement {
   }
 
   /** A single centred card: sign in, errors, nothing to show. */
-  private notice(polygon: string, tone: string, icon: string, title: string, text: string,
+  private notice(tone: string, icon: string, title: string, text: string,
     actions: TemplateResult): TemplateResult {
     return html`<div class="home appeal-narrow">
       <div class="bento">
         ${card('appeal-notice', html`
-          ${shape(polygon, tone, icon)}
+          ${shape(tone, icon)}
           <h1>${title}</h1>
           <p>${text}</p>
           <div class="card-actions">${actions}</div>
@@ -480,10 +478,7 @@ export class AppealFlow extends LitElement {
   }
 
   private stateChip(value: ItemState): TemplateResult {
-    return html`<span class="appeal-state ${value}">
-      <span class="material-symbols-outlined" aria-hidden="true">${STATE_ICONS[value]}</span>
-      ${this.t(`state.${value}`)}
-    </span>`;
+    return html`<span class="appeal-state ${value}">${this.t(`state.${value}`)}</span>`;
   }
 
   private serverHead(detail?: string): TemplateResult {
@@ -491,7 +486,7 @@ export class AppealFlow extends LitElement {
     return html`<div class="appeal-server">
       ${icon
         ? html`<img src=${icon} alt="" width="56" height="56" />`
-        : shape('square', 'tone-secondary', 'groups')}
+        : html`<span class="appeal-server-icon">${symbol('groups')}</span>`}
       <span>
         <strong>${this.server}</strong>
         ${detail ? html`<small>${detail}</small>` : nothing}
@@ -570,7 +565,7 @@ export class AppealFlow extends LitElement {
   /** A check on what is filled in, a number on the rest, no number on the review. */
   private stepMark(index: number, current: boolean): TemplateResult | number {
     if (index === this.data!.form!.sections.length) {
-      return html`<span class="material-symbols-outlined" aria-hidden="true">checklist</span>`;
+      return html`<span class="material-symbols-outlined" aria-hidden="true">visibility</span>`;
     }
     if (current || !this.filled(index)) return index + 1;
     return html`<span class="material-symbols-outlined" aria-hidden="true">check</span>`;
@@ -595,17 +590,15 @@ export class AppealFlow extends LitElement {
   private intro(): TemplateResult {
     const started = this.answers.some((step) => step.some((answer) => answer.trim()));
     return html`
-      ${shape('hexagon', 'tone-solid', 'gavel')}
+      ${shape('tone-solid', 'gavel')}
       <h1 tabindex="-1" data-focus>${this.t('introTitle')}</h1>
       <p>${this.t('introText')}</p>
       ${this.errorBanner()}
       <div class="rows appeal-rows">
-        <div class="row">${shape('octagon', 'small', 'format_list_numbered')}
-          <span>${this.t('introSteps', {count: this.data!.form!.sections.length})}</span></div>
-        <div class="row">${shape('diamond', 'small tone-tertiary', 'schedule')}
-          <span>${this.t('introOnce')}</span></div>
-        <div class="row">${shape('pentagon', 'small tone-secondary', 'save')}
-          <span>${this.t('introSaved')}</span></div>
+        ${this.row('format_list_numbered',
+          this.t('introSteps', {count: this.data!.form!.sections.length}))}
+        ${this.row('schedule', this.t('introOnce'))}
+        ${this.row('save', this.t('introSaved'))}
       </div>
       <div class="card-actions end">
         <md-filled-button @click=${this.start}>
@@ -701,19 +694,19 @@ export class AppealFlow extends LitElement {
   private timeline(sentAt: string): TemplateResult {
     const email = this.user?.email;
     return html`<div class="rows appeal-rows">
-      ${this.row(shape('octagon', 'small tone-solid', 'check'),
-        this.t('stepSent'), sentAt)}
-      ${this.row(shape('diamond', 'small', 'hourglass_top'),
-        this.t('stepReview'), this.t('stepReviewText'))}
-      ${this.row(shape('pentagon', 'small tone-secondary', 'mail'), this.t('stepDecision'),
-        email ? this.t('stepDecisionText', {email}) : this.t('stepDecisionNoEmail'))}
+      ${this.row('check_circle', this.t('stepSent'), sentAt)}
+      ${this.row('hourglass_top', this.t('stepReview'), this.t('stepReviewText'))}
+      ${this.row('mail', this.t('stepDecision'),
+        email ? this.t('stepDecisionText', {email}) : this.t('stepDecisionNoEmail'), 'later')}
     </div>`;
   }
 
-  private row(icon: TemplateResult, title: string, text: string): TemplateResult {
-    return html`<div class="row">
-      ${icon}
-      <span class="row-body"><strong>${title}</strong>${text ? html`<span>${text}</span>` : nothing}</span>
+  private row(icon: string, title: string, text = '', tone = ''): TemplateResult {
+    return html`<div class="row ${tone}">
+      ${symbol(icon)}
+      ${text
+        ? html`<span class="row-body"><strong>${title}</strong><span>${text}</span></span>`
+        : html`<span>${title}</span>`}
     </div>`;
   }
 
@@ -722,11 +715,7 @@ export class AppealFlow extends LitElement {
     return html`<div class="home appeal-narrow">
       <div class="bento">
         ${card('appeal-notice appeal-sent', html`
-          <div class="appeal-burst" aria-hidden="true">
-            ${shape('pentagon', 'small tone-tertiary', 'mail')}
-            ${shape('octagon', 'tone-solid', 'check')}
-            ${shape('diamond', 'small tone-secondary', 'gavel')}
-          </div>
+          ${shape('tone-solid', 'check')}
           <h1>${this.t('sentTitle')}</h1>
           <p>${this.t('sentText')}</p>
           ${this.timeline(this.dateTime(Date.now()))}
@@ -744,7 +733,7 @@ export class AppealFlow extends LitElement {
   private status(item: Item): TemplateResult {
     if (item.state === 'pending') {
       return html`
-        ${shape('diamond', 'tone-secondary', 'hourglass_top')}
+        ${shape('tone-secondary', 'hourglass_top')}
         <h1>${this.t('pendingTitle')}</h1>
         <p>${this.t('pendingText')}</p>
         ${this.errorBanner()}
@@ -757,7 +746,7 @@ export class AppealFlow extends LitElement {
     }
     if (item.state === 'refused') {
       return html`
-        ${shape('octagon', 'tone-error', 'close')}
+        ${shape('tone-error', 'close')}
         <h1>${this.t('refusedTitle')}</h1>
         <p>${this.t('refusedText')}</p>
         ${this.errorBanner()}
@@ -768,8 +757,7 @@ export class AppealFlow extends LitElement {
         <div class="rows appeal-rows">
           ${this.decided(item)}
           ${item.next_appeal_at
-            ? this.row(shape('pentagon', 'small', 'event_repeat'),
-              this.t('againTitle'), this.t('again', {date: this.dateTime(item.next_appeal_at)}))
+            ? this.row('event_repeat', this.t('againTitle'), this.t('again', {date: this.dateTime(item.next_appeal_at)}))
             : nothing}
         </div>
         <div class="card-actions end">${this.homeButton()}</div>
@@ -778,7 +766,7 @@ export class AppealFlow extends LitElement {
     if (item.state === 'accepted') return this.accepted(item);
     // An open sanction whose server removed its form in the meantime.
     return html`
-      ${shape('square', 'tone-secondary', 'task_alt')}
+      ${shape('tone-secondary', 'task_alt')}
       <h1>${this.t('emptyTitle')}</h1>
       <p>${this.t('errors.inactive')}</p>
       <div class="card-actions end">${this.homeButton()}</div>
@@ -788,7 +776,7 @@ export class AppealFlow extends LitElement {
   private decided(item: Item) {
     const date = this.dateTime(item.decided_at);
     return date
-      ? this.row(shape('diamond', 'small tone-secondary', 'event'), this.t('decidedTitle'), date)
+      ? this.row('event', this.t('decidedTitle'), date)
       : nothing;
   }
 
@@ -799,14 +787,14 @@ export class AppealFlow extends LitElement {
     const until = decided + INVITE_LIFETIME;
     const expired = until < Date.now(); // false when the date is unknown
     return html`
-      ${shape('hexagon', 'tone-solid', 'check')}
+      ${shape('tone-solid', 'check')}
       <h1>${this.t('acceptedTitle')}</h1>
       <p>${this.t(banned ? 'acceptedBan' : 'acceptedOther', {server: this.server})}</p>
       ${this.errorBanner()}
       <div class="rows appeal-rows">
         ${this.decided(item)}
         ${invite
-          ? this.row(shape('pentagon', expired ? 'small tone-secondary' : 'small', 'link'),
+          ? this.row(expired ? 'link_off' : 'link',
             this.t(expired ? 'inviteExpired' : 'inviteTitle'),
             expired
               ? this.t('inviteExpiredText')
