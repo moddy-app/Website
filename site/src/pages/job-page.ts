@@ -735,7 +735,8 @@ export class JobFlow extends LitElement {
     const current = review ? total : this.step + 1;
     const title = review ? this.t('reviewTitle') : sections[this.step].title;
     const text = review ? this.t('reviewText') : sections[this.step].description;
-    const progress = this.t('progress', {current, total});
+    // The intro announces the pages to fill in: the review isn't one of them.
+    const progress = review ? title : this.t('progress', {current, total: total - 1});
     return card('flow-head', html`
       <div class="flow-band"></div>
       <div class="flow-context">
@@ -747,7 +748,7 @@ export class JobFlow extends LitElement {
         ${text ? html`<p class="flow-text">${text}</p>` : nothing}
       </div>`)}
       <div class="flow-progress">
-        <span>${progress}</span>
+        ${review ? nothing : html`<span>${progress}</span>`}
         <md-linear-progress value=${current / total} aria-label=${progress}></md-linear-progress>
       </div>
     `);
