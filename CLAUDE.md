@@ -41,7 +41,16 @@ Key files:
   files). Built into the page (`discordEmbed: true`) and, when Discord fetches a home
   page with a query string, served by `site/proxy.js` (Vercel Routing Middleware,
   `proxy` in both `vercel.json`): `?lang=` picks the language, the buttons keep the
-  query string.
+  query string. The team pages have previews too: `teamEmbed: true` writes the
+  list's into `/team`; for `/team/<name>`, `proxy.js` builds one from
+  `api.moddy.app/public/team/<name>` (buttons in `team.preview` of the i18n files).
+- `/team/<name>` is one static page (`site/team-member.html`, one per language)
+  served for every name by the `rewrites` of both `vercel.json`; `http-server`
+  does not apply them. It has `dynamicPath: true` instead of `basePath`, so the
+  language redirect keeps the name. Its content is typed by team members on the
+  bot (`/team page`): write it with `textContent`, never as HTML. Only the text
+  takes markdown, through `src/team/markdown.ts` (markdown-it, HTML off). The banner
+  is the Discord one; without it the Moddy mark sits on the theme colour.
 - Script URLs in templates always end with `?v={{ build.version }}`: the entry
   scripts keep their name between deployments and the CDN caches them for hours
   in the browser, so without it a returning visitor runs old JS on new HTML.

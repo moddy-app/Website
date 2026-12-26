@@ -24,6 +24,7 @@
     "documentation": "Documentation",
     "commands": "Commands",
     "changelog": "Changelog",
+    "team": "Team",
     "supportServer": "Support server",
     "legal": "Legal",
     "terms": "Terms of Service",
@@ -457,6 +458,49 @@
       "activeTextNoDate": "{servers} of {max} premium servers in use.",
       "manage": "Manage subscription",
       "dismiss": "Close"
+    }
+  },
+  "team": {
+    "preview": {
+      "page": "See the page",
+      "list": "Meet the team"
+    },
+    "groups": {
+      "leadership": "Leadership",
+      "development": "Development",
+      "moderation": "Moderation",
+      "support": "Support",
+      "communication": "Communication",
+      "team": "Team"
+    },
+    "pageTitle": "Team",
+    "title": "The Moddy team",
+    "text": "The people who build Moddy, moderate it and answer your questions.",
+    "loading": "Loading the team…",
+    "error": "The team could not be loaded.",
+    "empty": "Nobody to show yet.",
+    "retry": "Try again",
+    "member": {
+      "back": "All the team",
+      "aboutTitle": "About",
+      "error": "This page could not be loaded.",
+      "missing": "There is no one here."
+    },
+    "roles": {
+      "Admin": "Admin",
+      "Manager": "Manager",
+      "Dev": "Developer",
+      "Product_Manager": "Product Manager",
+      "Team_Manager": "Team Manager",
+      "Community_Manager": "Community Manager",
+      "Moderator": "Moderator",
+      "Support": "Support Agent",
+      "Communication": "Communication",
+      "Tester": "Tester",
+      "Docs": "Documentation",
+      "Compliance": "Compliance",
+      "Recruit": "Recruit",
+      "Team": "Team"
     }
   },
   "discordEmbed": {

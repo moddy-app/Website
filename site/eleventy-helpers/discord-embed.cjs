@@ -206,7 +206,179 @@ function homePreviewPage(pathname, params) {
   ].join('\n');
 }
 
+// -- Team pages -------------------------------------------------------------
+
+// An action row holds five buttons: the member's page and four of their links.
+const MAX_MEMBER_LINKS = 4;
+const MEMBER_PATH = /^(\/(?:fr|es|pt-br|de))?\/team\/([a-z0-9_.-]{1,40})\/?$/i;
+
+/** `/fr/team/lyven` → `{code: 'fr', slug: 'lyven'}`; `null` for any other path. */
+function memberRoute(pathname) {
+  const match = MEMBER_PATH.exec(pathname);
+  // `member` is the static page every member's address is rewritten to.
+  if (!match || match[2].toLowerCase() === 'member') return null;
+  const prefix = (match[1] || '').toLowerCase();
+  const locale = locales.find((l) => l.prefix.toLowerCase() === prefix);
+  return {code: locale.code, slug: match[2].toLowerCase()};
+}
+
+/** A team address: the list without `slug`, a member's page with it. */
+function teamUrl(code, slug) {
+  const locale = locales.find((l) => l.code === code);
+  return `${ORIGIN}${locale ? locale.prefix : ''}/team/${slug ? encodeURIComponent(slug) : ''}`;
+}
+
+/** Discord names are written by their owners: never read as markdown. */
+function escapeMarkdown(text) {
+  return String(text).replace(/\s+/g, ' ').replace(/[\\*_~`|[\]<>]/g, '\\$&');
+}
+
+/** The first `max` characters of a text, cut between two words. */
+function excerpt(text, max) {
+  const value = String(text || '').trim();
+  if (!max || value.length <= max) return max ? value : '';
+  const cut = value.slice(0, max);
+  const space = Math.max(cut.lastIndexOf(' '), cut.lastIndexOf('\n'));
+  return `${cut.slice(0, space > max / 2 ? space : max).trimEnd()}…`;
+}
+
+function isHttps(url) {
+  return typeof url === 'string' && url.startsWith('https://') && url.length <= MAX_URL_LENGTH;
+}
+
+function roleNames(code, member) {
+  const labels = dictionaries[code].team.roles;
+  return (member.roles || []).map((role) => labels[role] || role).join(' · ');
+}
+
+function memberPayload(code, member, bioLength, linkCount) {
+  const team = dictionaries[code].team;
+  const header = [
+    `## ${escapeMarkdown(member.name)}`,
+    `-# @${escapeMarkdown(member.username)}`,
+    `**${roleNames(code, member)}**`,
+  ].join('\n');
+  const bio = excerpt(member.bio, bioLength);
+  const links = (member.links || [])
+    .filter((link) => link.label && isHttps(link.url))
+    .slice(0, linkCount);
+  const components = [];
+  if (isHttps(member.banner_url)) {
+    components.push({type: 12, items: [{media: {url: member.banner_url}}]});
+  }
+  components.push({
+    type: 9,
+    components: [{type: 10, content: header}],
+    accessory: {type: 11, media: {url: member.avatar_url}},
+  });
+  if (bio) components.push({type: 10, content: bio});
+  components.push({type: 14});
+  components.push({type: 10, content: `-# ${MODDY_EMOJI} ${team.title}`});
+  components.push({
+    type: 1,
+    components: [
+      {type: 2, style: 5, label: team.preview.page, url: teamUrl(code, member.slug || member.username)},
+      ...links.map((link) => ({type: 2, style: 5, label: link.label.slice(0, 80), url: link.url})),
+    ],
+  });
+  return {component: {type: 17, accent_color: ACCENT_COLOR, components}};
+}
+
+/** The member's component embed, the text shortened until Discord accepts it. */
+function memberEmbedJson(code, member) {
+  for (const [bioLength, linkCount] of [
+    [300, MAX_MEMBER_LINKS],
+    [150, MAX_MEMBER_LINKS],
+    [0, MAX_MEMBER_LINKS],
+    [0, 0],
+  ]) {
+    const json = serialize(memberPayload(code, member, bioLength, linkCount));
+    if (Buffer.byteLength(json, 'utf8') <= MAX_PAYLOAD_BYTES) return json;
+  }
+  return null;
+}
+
+function listEmbedJson(code) {
+  const team = dictionaries[code].team;
+  return serialize({
+    component: {
+      type: 17,
+      accent_color: ACCENT_COLOR,
+      components: [
+        {type: 10, content: `## ${MODDY_EMOJI} ${team.title}\n${team.text}`},
+        {
+          type: 1,
+          components: [{type: 2, style: 5, label: team.preview.list, url: teamUrl(code)}],
+        },
+      ],
+    },
+  });
+}
+
+/** Open Graph tags, then the component embed when there is one. */
+function previewHead(meta, json) {
+  return [
+    ...meta.map(
+      ([property, content]) =>
+        `<meta property="${property}" content="${escapeAttribute(content)}" />`,
+    ),
+    '<meta name="twitter:card" content="summary" />',
+    ...(json ? [`<script id="discord:component-embed" type="application/json">${json}</script>`] : []),
+  ].join('\n');
+}
+
+/** The <head> tags of the team list, written into the page at build time. */
+function teamEmbedHead(code) {
+  const team = dictionaries[code].team;
+  return previewHead(
+    [
+      ['og:type', 'website'],
+      ['og:site_name', 'Moddy'],
+      ['og:title', team.title],
+      ['og:description', team.text],
+      ['og:url', teamUrl(code)],
+      ['og:image', `${ORIGIN}/images/light.png`],
+    ],
+    listEmbedJson(code),
+  );
+}
+
+/**
+ * The page proxy.js sends Discord for a member's address. `member` is the
+ * answer of `GET /public/team/<name>`.
+ */
+function memberPreviewPage(code, member) {
+  const locale = locales.find((l) => l.code === code);
+  const about = excerpt(String(member.bio || '').replace(/[*_~`|#>]/g, ''), 200);
+  const head = previewHead(
+    [
+      ['og:type', 'profile'],
+      ['og:site_name', 'Moddy'],
+      ['og:title', member.name],
+      ['og:description', [roleNames(code, member), about].filter(Boolean).join('\n')],
+      ['og:url', teamUrl(code, member.slug || member.username)],
+      ['og:image', member.avatar_url],
+    ],
+    memberEmbedJson(code, member),
+  );
+  return [
+    '<!DOCTYPE html>',
+    `<html lang="${escapeAttribute(locale.lang)}">`,
+    '<head>',
+    '<meta charset="utf-8" />',
+    `<title>${escapeAttribute(member.name)}</title>`,
+    head,
+    '</head>',
+    '<body></body>',
+    '</html>',
+  ].join('\n');
+}
+
 module.exports = {
+  memberRoute,
+  teamEmbedHead,
+  memberEmbedJson,
+  memberPreviewPage,
   resolveLocale,
   localeForPath,
   homeEmbedJson,

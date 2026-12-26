@@ -14,7 +14,12 @@
       "/pt-br",
       "/pt-br/",
       "/de",
-      "/de/"
+      "/de/",
+      "/team/:slug",
+      "/fr/team/:slug",
+      "/es/team/:slug",
+      "/pt-br/team/:slug",
+      "/de/team/:slug"
     ]
   },
   "devCommand": "npm run dev",
@@ -22,6 +27,14 @@
     {
       "source": "/appels/:guild(\\d+)/:user(\\d+)",
       "destination": "/appels/index.html"
+    },
+    {
+      "source": "/team/:slug",
+      "destination": "/team/member/index.html"
+    },
+    {
+      "source": "/:lang(fr|es|pt-br|de)/team/:slug",
+      "destination": "/:lang/team/member/index.html"
     }
   ],
   "redirects": [

@@ -6,7 +6,16 @@
   (function () {
     var locales = {{ locales | dump | safe }};
     var current = {{ loc.code | dump | safe }};
-    var basePath = {{ basePath | dump | safe }};
+    var basePath = {{ (basePath or '') | dump | safe }};
+    {#- One page served for many addresses (/team/<name>): keep the address,
+        without this language's prefix. #}
+    {% if dynamicPath %}
+    for (var p = 0; p < locales.length; p++) {
+      if (locales[p].code === current) {
+        basePath = window.location.pathname.slice(locales[p].prefix.length);
+      }
+    }
+    {% endif %}
     var wanted = null;
 
     try {
