@@ -8,5 +8,6 @@
  * Configuration file for environment variables and constants
  */
 
-// API Configuration
-export const API_URL = 'https://api.moddy.app';
+// API Configuration: the dev site (website.dev.moddy.app) talks to the dev API.
+const DEV = typeof location !== 'undefined' && location.hostname.endsWith('.dev.moddy.app');
+export const API_URL = DEV ? 'https://api.dev.moddy.app' : 'https://api.moddy.app';
