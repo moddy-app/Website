@@ -59,6 +59,8 @@ interface PageData {
 interface Draft {
   version: string;
   answers: string[][];
+  /** The questions these answers were written for (absent in old drafts). */
+  questions?: string[][];
 }
 
 type View = 'loading' | 'signedOut' | 'wrongAccount' | 'error' | 'empty' | 'ready';
@@ -71,6 +73,9 @@ declare global {
 }
 
 const PATH = /^\/appels\/(\d{15,20})\/(\d{15,20})\/?$/;
+
+/** How long the bot makes the invite of an accepted appeal last. */
+const INVITE_LIFETIME = 7 * 24 * 60 * 60 * 1000;
 
 /** Errors after which what the page shows is out of date. */
 const STALE = [
@@ -106,6 +111,11 @@ export class AppealFlow extends LitElement {
   @state() private missing = false;
   @state() private sending = false;
   @state() private error: string | null = null;
+  /** The step was opened from the review page: its button leads back there. */
+  @state() private editing = false;
+
+  /** The last draft typed in this tab, for when localStorage is refused. */
+  private draft: {key: string; value: Draft} | null = null;
 
   private user: User | null = null;
   private guildId = '';
@@ -136,12 +146,21 @@ export class AppealFlow extends LitElement {
     return text;
   }
 
+  private format(value: string | number | null | undefined,
+    options: Intl.DateTimeFormatOptions): string {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat(window.moddyI18n?.lang ?? 'en', options).format(date);
+  }
+
   private date(iso: string | null | undefined): string {
-    if (!iso) return '';
-    const value = new Date(iso);
-    if (Number.isNaN(value.getTime())) return '';
-    return new Intl.DateTimeFormat(window.moddyI18n?.lang ?? 'en', {dateStyle: 'long'})
-      .format(value);
+    return this.format(iso, {dateStyle: 'long'});
+  }
+
+  /** With the time, wherever an hour matters (a timeout can last minutes). */
+  private dateTime(value: string | number | null | undefined): string {
+    return this.format(value, {dateStyle: 'long', timeStyle: 'short'});
   }
 
   // ------------------------------------------------------------------ data
@@ -201,6 +220,7 @@ export class AppealFlow extends LitElement {
     this.selected = reference;
     this.step = 0;
     this.missing = false;
+    this.editing = false;
     const item = this.item;
     this.stage = item?.state === 'open' && this.data?.form ? 'intro' : 'status';
     if (this.stage === 'intro') this.restore();
@@ -214,28 +234,52 @@ export class AppealFlow extends LitElement {
 
   private restore() {
     const form = this.data!.form!;
+    const key = this.draftKey();
     let saved: Draft | null = null;
     try {
-      saved = JSON.parse(localStorage.getItem(this.draftKey()) ?? 'null') as Draft | null;
+      saved = JSON.parse(localStorage.getItem(key) ?? 'null') as Draft | null;
     } catch {
       saved = null;
     }
-    const usable = saved?.version === form.version;
-    this.answers = form.sections.map((section, s) =>
-      section.questions.map((_, q) => (usable ? String(saved!.answers[s]?.[q] ?? '') : '')),
+    if (!saved && this.draft?.key === key) saved = this.draft.value;
+
+    if (saved?.version === form.version) {
+      this.answers = form.sections.map((section, s) =>
+        section.questions.map((_, q) => String(saved!.answers?.[s]?.[q] ?? '')),
+      );
+      return;
+    }
+    // The server changed its form: an answer follows its question, word for
+    // word. Anything else is asked again.
+    const kept = new Map<string, string[]>();
+    saved?.questions?.forEach((questions, s) =>
+      questions.forEach((question, q) => {
+        const answer = String(saved!.answers?.[s]?.[q] ?? '');
+        kept.set(question, [...(kept.get(question) ?? []), answer]);
+      }),
+    );
+    this.answers = form.sections.map((section) =>
+      section.questions.map((question) => kept.get(question)?.shift() ?? ''),
     );
   }
 
   private save() {
+    const form = this.data!.form!;
+    const value: Draft = {
+      version: form.version,
+      answers: this.answers,
+      questions: form.sections.map((section) => section.questions),
+    };
+    this.draft = {key: this.draftKey(), value};
     try {
-      const draft: Draft = {version: this.data!.form!.version, answers: this.answers};
-      localStorage.setItem(this.draftKey(), JSON.stringify(draft));
+      localStorage.setItem(this.draftKey(), JSON.stringify(value));
     } catch {
       // Private browsing: the answers only live as long as the tab.
     }
   }
 
   private forget() {
+    this.draft = null;
     try {
       localStorage.removeItem(this.draftKey());
     } catch {
@@ -266,18 +310,64 @@ export class AppealFlow extends LitElement {
     return (this.answers[step] ?? []).every((answer) => answer.trim().length > 0);
   }
 
-  private next() {
-    if (!this.complete(this.step)) {
-      this.missing = true;
-      return;
-    }
+  private get firstIncomplete(): number {
+    return this.data!.form!.sections.findIndex((_, step) => !this.complete(step));
+  }
+
+  private filled(step: number): boolean {
+    return step < this.data!.form!.sections.length && this.complete(step);
+  }
+
+  /** Whether the member may jump to this step (the last one is the review). */
+  private reachable(step: number): boolean {
+    const first = this.firstIncomplete;
+    return first === -1 || step <= first;
+  }
+
+  private jump(step: number) {
     this.error = null;
-    if (this.step + 1 < this.data!.form!.sections.length) this.go('form', this.step + 1);
+    this.editing = false;
+    if (step < this.data!.form!.sections.length) this.go('form', step);
     else this.go('review');
   }
 
+  /** Starts the form, or picks it up where the member left it. */
+  private start() {
+    const first = this.firstIncomplete;
+    this.jump(first === -1 ? this.data!.form!.sections.length : first);
+  }
+
+  private async showMissing() {
+    this.missing = true;
+    await this.updateComplete;
+    const field = this.querySelector<HTMLElement>('.appeal-main [data-missing]');
+    if (!field) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    field.closest('.appeal-question')?.scrollIntoView({
+      block: 'center',
+      behavior: calm ? 'auto' : 'smooth',
+    });
+    field.focus({preventScroll: true});
+  }
+
+  private next() {
+    if (!this.complete(this.step)) {
+      this.showMissing();
+      return;
+    }
+    const review = this.data!.form!.sections.length;
+    this.jump(this.editing && this.reachable(review) ? review : this.step + 1);
+  }
+
+  private edit(step: number) {
+    this.editing = true;
+    this.go('form', step);
+  }
+
   private back() {
+    this.error = null;
     if (this.stage === 'review') this.go('form', this.data!.form!.sections.length - 1);
+    else if (this.editing) this.jump(this.data!.form!.sections.length);
     else if (this.step > 0) this.go('form', this.step - 1);
     else this.go('intro');
   }
@@ -361,7 +451,7 @@ export class AppealFlow extends LitElement {
     return html`<div class="home">
       <div class="bento appeal">
         ${this.summary(this.item)}
-        ${card('span-8 appeal-main', keyed(`${this.selected}:${this.stage}:${this.step}`,
+        ${card(`span-8 appeal-main ${this.stage === 'status' ? '' : 'in-form'}`, keyed(`${this.selected}:${this.stage}:${this.step}`,
           html`<div class="appeal-step">${this.main(this.item)}</div>`))}
       </div>
     </div>`;
@@ -396,13 +486,16 @@ export class AppealFlow extends LitElement {
     </span>`;
   }
 
-  private serverHead(): TemplateResult {
+  private serverHead(detail?: string): TemplateResult {
     const icon = this.data!.guild?.icon_url;
     return html`<div class="appeal-server">
       ${icon
         ? html`<img src=${icon} alt="" width="56" height="56" />`
         : shape('square', 'tone-secondary', 'groups')}
-      <strong>${this.server}</strong>
+      <span>
+        <strong>${this.server}</strong>
+        ${detail ? html`<small>${detail}</small>` : nothing}
+      </span>
     </div>`;
   }
 
@@ -422,6 +515,7 @@ export class AppealFlow extends LitElement {
                   <small>${this.date(item.created_at)}</small>
                 </span>
                 ${this.stateChip(item.state)}
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
               </button>`)}
           </div>
         `)}
@@ -435,10 +529,10 @@ export class AppealFlow extends LitElement {
     const inForm = this.stage === 'form' || this.stage === 'review';
     const current = this.stage === 'review' ? form?.sections.length ?? 0 : this.step;
     return card(`span-4 appeal-side ${inForm ? 'in-form' : ''}`, html`
-      ${this.serverHead()}
+      ${this.serverHead(this.t(`type.${item.type}`))}
       <dl class="appeal-facts">
         <div>
-          <dt>${this.t(`type.${item.type}`)}</dt>
+          <dt>${this.t('date')}</dt>
           <dd>${this.date(item.created_at)}</dd>
         </div>
         <div>
@@ -447,7 +541,7 @@ export class AppealFlow extends LitElement {
         </div>
         ${item.expires_at ? html`<div>
           <dt>${this.t('expires')}</dt>
-          <dd>${this.date(item.expires_at)}</dd>
+          <dd>${this.dateTime(item.expires_at)}</dd>
         </div>` : nothing}
         <div>
           <dt>${this.t('reference')}</dt>
@@ -457,14 +551,13 @@ export class AppealFlow extends LitElement {
       ${inForm && form ? html`
         <ol class="appeal-steps">
           ${[...form.sections.map((s) => s.title), this.t('reviewStep')].map((title, index) => html`
-            <li class=${index < current ? 'done' : index === current ? 'current' : ''}
-              aria-current=${index === current ? 'step' : nothing}>
-              <span class="appeal-dot">
-                ${index < current
-                  ? html`<span class="material-symbols-outlined" aria-hidden="true">check</span>`
-                  : index + 1}
-              </span>
-              <span>${title}</span>
+            <li class=${index === current ? 'current' : this.filled(index) ? 'done' : ''}>
+              <button type="button" aria-current=${index === current ? 'step' : nothing}
+                ?disabled=${this.sending || index === current || !this.reachable(index)}
+                @click=${() => this.jump(index)}>
+                <span class="appeal-dot">${this.stepMark(index, index === current)}</span>
+                <span>${title}</span>
+              </button>
             </li>`)}
         </ol>` : nothing}
       ${this.data!.items.length > 1 ? html`
@@ -472,6 +565,15 @@ export class AppealFlow extends LitElement {
           <md-outlined-button @click=${() => this.open(null)}>${this.t('chooseAll')}</md-outlined-button>
         </div>` : nothing}
     `);
+  }
+
+  /** A check on what is filled in, a number on the rest, no number on the review. */
+  private stepMark(index: number, current: boolean): TemplateResult | number {
+    if (index === this.data!.form!.sections.length) {
+      return html`<span class="material-symbols-outlined" aria-hidden="true">checklist</span>`;
+    }
+    if (current || !this.filled(index)) return index + 1;
+    return html`<span class="material-symbols-outlined" aria-hidden="true">check</span>`;
   }
 
   private main(item: Item): TemplateResult {
@@ -483,8 +585,9 @@ export class AppealFlow extends LitElement {
 
   private errorBanner() {
     if (!this.error) return nothing;
-    return html`<p class="appeal-error" role="alert">
-      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+    const changed = this.error === 'form_changed'; // nothing failed: a notice
+    return html`<p class="appeal-error ${changed ? 'notice' : ''}" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">${changed ? 'info' : 'error'}</span>
       <span>${this.t(`errors.${this.error}`)}</span>
     </p>`;
   }
@@ -494,7 +597,7 @@ export class AppealFlow extends LitElement {
     return html`
       ${shape('hexagon', 'tone-solid', 'gavel')}
       <h1 tabindex="-1" data-focus>${this.t('introTitle')}</h1>
-      <p>${this.t('introText', {server: this.server})}</p>
+      <p>${this.t('introText')}</p>
       ${this.errorBanner()}
       <div class="rows appeal-rows">
         <div class="row">${shape('octagon', 'small', 'format_list_numbered')}
@@ -505,19 +608,22 @@ export class AppealFlow extends LitElement {
           <span>${this.t('introSaved')}</span></div>
       </div>
       <div class="card-actions end">
-        <md-filled-button @click=${() => this.go('form')}>
+        <md-filled-button @click=${this.start}>
           ${this.t(started ? 'resume' : 'start')}
         </md-filled-button>
       </div>
     `;
   }
 
+  /** Counts the steps to fill in, as the intro announced them. */
   private progress(current: number): TemplateResult {
-    const total = this.data!.form!.sections.length + 1;
+    const total = this.data!.form!.sections.length;
+    const label = current > total ? this.t('reviewStep') : this.t('progress', {current, total});
     return html`<div class="appeal-progress">
-      <span>${this.t('progress', {current, total})}</span>
-      <md-linear-progress value=${current / total}
-        aria-label=${this.t('progress', {current, total})}></md-linear-progress>
+      <span>${label}</span>
+      <span class="appeal-bar" aria-hidden="true">
+        ${Array.from({length: total}, (_, i) => html`<i class=${i < current ? 'on' : ''}></i>`)}
+      </span>
     </div>`;
   }
 
@@ -538,7 +644,7 @@ export class AppealFlow extends LitElement {
             <span aria-hidden="true">${question}</span>
             <md-outlined-text-field type="textarea" rows="4" maxlength=${form.max_length}
               aria-label=${question} placeholder=${this.t('answer')} ?data-focus=${q === 0}
-              .value=${answer} ?error=${invalid} error-text=${this.t('required')}
+              .value=${answer} ?error=${invalid} ?data-missing=${invalid} error-text=${this.t('required')}
               @input=${(event: Event) => {
                 this.answers[this.step][q] = (event.target as HTMLInputElement).value;
                 this.save();
@@ -549,7 +655,9 @@ export class AppealFlow extends LitElement {
       </div>
       <div class="card-actions appeal-nav">
         <md-outlined-button @click=${this.back}>${this.t('back')}</md-outlined-button>
-        <md-filled-button @click=${this.next}>${this.t('next')}</md-filled-button>
+        <md-filled-button @click=${this.next}>
+          ${this.t(this.editing ? 'backToReview' : 'next')}
+        </md-filled-button>
       </div>
     `;
   }
@@ -566,7 +674,7 @@ export class AppealFlow extends LitElement {
           <div class="panel">
             <div class="appeal-review-head">
               <strong>${section.title}</strong>
-              <md-outlined-button ?disabled=${this.sending} @click=${() => this.go('form', s)}>
+              <md-outlined-button ?disabled=${this.sending} @click=${() => this.edit(s)}>
                 ${this.t('edit')}
               </md-outlined-button>
             </div>
@@ -589,24 +697,23 @@ export class AppealFlow extends LitElement {
     `;
   }
 
-  /** What happens after sending: sent, read by the team, decided. */
-  private timeline(reached: number): TemplateResult {
+  /** What happens after sending: sent, then read by the team, then decided. */
+  private timeline(sentAt: string): TemplateResult {
     const email = this.user?.email;
-    const steps = [
-      [this.t('stepSent'), this.t('stepSentText')],
-      [this.t('stepReview'), this.t('stepReviewText')],
-      [this.t('stepDecision'),
-        email ? this.t('stepDecisionText', {email}) : this.t('stepDecisionNoEmail')],
-    ];
-    const icons = ['send', 'hourglass_top', 'mail'];
     return html`<div class="rows appeal-rows">
-      ${steps.map(([title, text], index) => html`
-        <div class="row">
-          ${shape(index === 2 ? 'pentagon' : index === 1 ? 'diamond' : 'octagon',
-            index < reached ? 'small tone-solid' : 'small tone-secondary',
-            index < reached ? 'check' : icons[index])}
-          <span class="row-body"><strong>${title}</strong><span>${text}</span></span>
-        </div>`)}
+      ${this.row(shape('octagon', 'small tone-solid', 'check'),
+        this.t('stepSent'), sentAt)}
+      ${this.row(shape('diamond', 'small', 'hourglass_top'),
+        this.t('stepReview'), this.t('stepReviewText'))}
+      ${this.row(shape('pentagon', 'small tone-secondary', 'mail'), this.t('stepDecision'),
+        email ? this.t('stepDecisionText', {email}) : this.t('stepDecisionNoEmail'))}
+    </div>`;
+  }
+
+  private row(icon: TemplateResult, title: string, text: string): TemplateResult {
+    return html`<div class="row">
+      ${icon}
+      <span class="row-body"><strong>${title}</strong>${text ? html`<span>${text}</span>` : nothing}</span>
     </div>`;
   }
 
@@ -621,8 +728,8 @@ export class AppealFlow extends LitElement {
             ${shape('diamond', 'small tone-secondary', 'gavel')}
           </div>
           <h1>${this.t('sentTitle')}</h1>
-          <p>${this.t('sentText', {server: this.server})}</p>
-          ${this.timeline(1)}
+          <p>${this.t('sentText')}</p>
+          ${this.timeline(this.dateTime(Date.now()))}
           <p class="appeal-small">${this.t('keepLink')}</p>
           <div class="card-actions">
             <md-filled-button @click=${this.load}>${this.t('follow')}</md-filled-button>
@@ -635,14 +742,13 @@ export class AppealFlow extends LitElement {
 
   /** Where an appeal that was already sent stands. */
   private status(item: Item): TemplateResult {
-    const server = this.server;
     if (item.state === 'pending') {
       return html`
-        ${this.stateChip('pending')}
+        ${shape('diamond', 'tone-secondary', 'hourglass_top')}
         <h1>${this.t('pendingTitle')}</h1>
-        <p>${this.t('pendingText', {server})}</p>
+        <p>${this.t('pendingText')}</p>
         ${this.errorBanner()}
-        ${this.timeline(1)}
+        ${this.timeline(this.dateTime(item.submitted_at))}
         <p class="appeal-small">${this.t('keepLink')}</p>
         <div class="card-actions end">
           <md-outlined-button @click=${this.load}>${this.t('refresh')}</md-outlined-button>
@@ -651,39 +757,69 @@ export class AppealFlow extends LitElement {
     }
     if (item.state === 'refused') {
       return html`
-        ${this.stateChip('refused')}
+        ${shape('octagon', 'tone-error', 'close')}
         <h1>${this.t('refusedTitle')}</h1>
-        <p>${this.t('refusedText', {server})}</p>
+        <p>${this.t('refusedText')}</p>
         ${this.errorBanner()}
         ${item.decision_reason ? html`<div class="panel appeal-reply">
           <strong>${this.t('teamReply')}</strong>
           <span class="appeal-answer">${item.decision_reason}</span>
         </div>` : nothing}
-        ${item.next_appeal_at
-          ? html`<p class="appeal-small">${this.t('again', {date: this.date(item.next_appeal_at)})}</p>`
-          : nothing}
+        <div class="rows appeal-rows">
+          ${this.decided(item)}
+          ${item.next_appeal_at
+            ? this.row(shape('pentagon', 'small', 'event_repeat'),
+              this.t('againTitle'), this.t('again', {date: this.dateTime(item.next_appeal_at)}))
+            : nothing}
+        </div>
         <div class="card-actions end">${this.homeButton()}</div>
       `;
     }
-    if (item.state === 'accepted') {
-      const banned = item.type === 'ban' || item.type === 'tempban';
-      const invite = item.invite_url?.startsWith('https://discord.') ? item.invite_url : null;
-      return html`
-        ${this.stateChip('accepted')}
-        <h1>${this.t('acceptedTitle')}</h1>
-        <p>${this.t(banned ? 'acceptedBan' : 'acceptedOther', {server})}</p>
-        ${invite ? html`<p class="appeal-small">${this.t('inviteNote')}</p>` : nothing}
-        <div class="card-actions end">
-          ${invite
-            ? html`<md-filled-button href=${invite}>${this.t('rejoin')}</md-filled-button>`
-            : this.homeButton()}
-        </div>
-      `;
-    }
+    if (item.state === 'accepted') return this.accepted(item);
     // An open sanction whose server removed its form in the meantime.
     return html`
+      ${shape('square', 'tone-secondary', 'task_alt')}
       <h1>${this.t('emptyTitle')}</h1>
       <p>${this.t('errors.inactive')}</p>
+      <div class="card-actions end">${this.homeButton()}</div>
+    `;
+  }
+
+  private decided(item: Item) {
+    const date = this.dateTime(item.decided_at);
+    return date
+      ? this.row(shape('diamond', 'small tone-secondary', 'event'), this.t('decidedTitle'), date)
+      : nothing;
+  }
+
+  private accepted(item: Item): TemplateResult {
+    const banned = item.type === 'ban' || item.type === 'tempban';
+    const invite = item.invite_url?.startsWith('https://discord.') ? item.invite_url : null;
+    const decided = item.decided_at ? new Date(item.decided_at).getTime() : NaN;
+    const until = decided + INVITE_LIFETIME;
+    const expired = until < Date.now(); // false when the date is unknown
+    return html`
+      ${shape('hexagon', 'tone-solid', 'check')}
+      <h1>${this.t('acceptedTitle')}</h1>
+      <p>${this.t(banned ? 'acceptedBan' : 'acceptedOther', {server: this.server})}</p>
+      ${this.errorBanner()}
+      <div class="rows appeal-rows">
+        ${this.decided(item)}
+        ${invite
+          ? this.row(shape('pentagon', expired ? 'small tone-secondary' : 'small', 'link'),
+            this.t(expired ? 'inviteExpired' : 'inviteTitle'),
+            expired
+              ? this.t('inviteExpiredText')
+              : Number.isNaN(until)
+                ? this.t('inviteNote')
+                : this.t('inviteUntil', {date: this.dateTime(until)}))
+          : nothing}
+      </div>
+      <div class="card-actions end">
+        ${invite && !expired
+          ? html`<md-filled-button href=${invite}>${this.t('rejoin')}</md-filled-button>`
+          : this.homeButton()}
+      </div>
     `;
   }
 }
