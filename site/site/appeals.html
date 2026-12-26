@@ -1,0 +1,598 @@
+---
+name: Sanction appeal
+titleKey: appeal.title
+layout: default.html
+clientI18n: true
+clientI18nKeys: [topbar, appeal]
+hideFooter: true
+hasToc: false
+noIndex: true
+noAnalytics: true
+permalink: appels/index.html
+---
+
+{#- Served for /appels/{server}/{member} (rewrite in both vercel.json): one
+    page for every language and every member, translated in the browser like
+    the 404. No analytics here: the address holds Discord ids. Everything is
+    drawn by src/pages/appeal-page.ts. -#}
+
+{% inlinecss "home-page.css" %}
+
+<style>
+  .appeal-page {
+    display: grid;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: calc(100svh - var(--site-banner-height, 0px) - var(--catalog-top-app-bar-height) - var(--page-gap));
+    padding-bottom: var(--page-gap);
+  }
+
+  .appeal-page appeal-flow {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .appeal-page .home {
+    width: 100%;
+    max-width: 1040px;
+  }
+
+  .appeal-page .home.appeal-narrow {
+    max-width: 640px;
+  }
+
+  .appeal-loading {
+    display: flex;
+    justify-content: center;
+  }
+
+  .appeal-page .card h1 {
+    font-size: clamp(32px, 4vw, 44px);
+  }
+
+  .appeal-notice {
+    align-items: flex-start;
+  }
+
+  .appeal-server {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .appeal-server img {
+    flex-shrink: 0;
+    border-radius: 18px;
+    object-fit: cover;
+  }
+
+  .appeal-server-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .appeal-server > span:not(.appeal-server-icon) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .appeal-server strong {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .appeal-server small {
+    font-size: 14px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* ------------------------------------------------------------ summary */
+
+  .appeal-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: var(--space) 0 0;
+  }
+
+  .appeal-facts dt {
+    font-size: 13px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .appeal-facts dd {
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .appeal-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: calc(var(--space) - 8px) -8px 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .appeal-steps button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--md-sys-color-on-surface-variant);
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .appeal-steps button > span:last-child {
+    min-width: 0;
+  }
+
+  .appeal-steps button:enabled {
+    cursor: pointer;
+  }
+
+  .appeal-steps button:enabled:hover {
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .appeal-steps button:focus-visible {
+    outline: 3px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
+
+  .appeal-steps li.current button {
+    color: var(--md-sys-color-on-surface);
+    font-weight: 600;
+  }
+
+  .appeal-dot {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--md-sys-color-surface-container);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .appeal-steps li.current .appeal-dot {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .appeal-steps li.done .appeal-dot {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .appeal-dot .material-symbols-outlined {
+    font-size: 18px;
+  }
+
+  .appeal-side .card-actions {
+    padding-top: var(--space);
+  }
+
+  /* --------------------------------------------------------------- main */
+
+  .appeal-main.in-form {
+    min-height: 520px;
+  }
+
+  .appeal-main {
+    scroll-margin-top: calc(var(--catalog-top-app-bar-height) + var(--page-gap));
+  }
+
+  .appeal-step {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .appeal-step > .shape {
+    align-self: flex-start;
+  }
+
+  .appeal-step h1:focus,
+  .appeal-step h2:focus {
+    outline: none;
+  }
+
+  .appeal-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: var(--space);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .appeal-bar {
+    display: flex;
+    gap: 6px;
+  }
+
+  .appeal-bar i {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  .appeal-bar i.on {
+    background-color: var(--md-sys-color-primary);
+  }
+
+  md-linear-progress {
+    width: 100%;
+    --md-linear-progress-track-shape: 999px;
+  }
+
+  .shape.tone-error {
+    color: var(--md-sys-color-on-error-container);
+  }
+
+  .shape.tone-error::before {
+    background-color: var(--md-sys-color-error-container);
+  }
+
+  .appeal-questions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space);
+    margin-top: var(--space);
+  }
+
+  .appeal-question {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-wrap: anywhere;
+    font-weight: 500;
+  }
+
+  .appeal-question md-outlined-text-field {
+    width: 100%;
+    resize: vertical;
+    font-weight: 400;
+    --md-outlined-text-field-container-shape: 16px;
+  }
+
+  .card-actions.appeal-nav {
+    justify-content: space-between;
+  }
+
+  .card .appeal-rows {
+    margin-top: var(--space);
+  }
+
+  /* A plain list: the card is the only box, the icons carry no shape. */
+  .appeal-page .appeal-rows {
+    gap: 20px;
+  }
+
+  .appeal-page .appeal-rows .row {
+    flex: 0 0 auto;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .appeal-rows .row > span:last-child {
+    min-width: 0;
+    line-height: 24px;
+    overflow-wrap: anywhere;
+  }
+
+  .appeal-rows .row > .material-symbols-outlined {
+    color: var(--md-sys-color-primary);
+  }
+
+  .appeal-rows .row.later > .material-symbols-outlined {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .appeal-rows .row-body > strong {
+    font-weight: 600;
+  }
+
+  .appeal-rows .row-body > span {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .appeal-rows .material-symbols-outlined,
+  .appeal-error .material-symbols-outlined,
+  .appeal-server-icon .material-symbols-outlined {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+    line-height: 1;
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  .appeal-review {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: var(--space);
+  }
+
+  .appeal-review-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .appeal-asked,
+  .appeal-answer {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .appeal-asked {
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .appeal-answer {
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  .appeal-review + .appeal-nav + md-linear-progress {
+    margin-top: 16px;
+  }
+
+  .card .appeal-reply {
+    margin-top: var(--space);
+  }
+
+  .card .appeal-small {
+    margin-top: var(--space);
+    font-size: 14px;
+  }
+
+  .card .appeal-error {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    max-width: none;
+    margin-top: var(--space);
+    padding: 12px 16px;
+    border-radius: var(--catalog-shape-l);
+    background-color: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-on-error-container);
+  }
+
+  .card .appeal-error.notice {
+    background-color: var(--tint-tertiary);
+    color: var(--md-sys-color-on-surface);
+  }
+
+
+
+  /* -------------------------------------------------------------- state */
+
+  .appeal-state {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 28px;
+    padding-inline: 12px;
+    border-radius: 999px;
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .appeal-state.open {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .appeal-state.accepted {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .appeal-state.refused {
+    background-color: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-on-error-container);
+  }
+
+  /* ------------------------------------------------------------ chooser */
+
+  .appeal-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: var(--space);
+  }
+
+  .appeal-choice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 16px 18px;
+    border: 0;
+    border-radius: var(--catalog-shape-l);
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .appeal-choice:hover {
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .appeal-choice:focus-visible {
+    outline: 3px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
+
+  .appeal-choice-body {
+    display: flex;
+    flex: 1 1 220px;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .appeal-choice-body span,
+  .appeal-choice-body small {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* -------------------------------------------------------- confirmation */
+
+  .appeal-sent {
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .appeal-sent > p {
+    margin-inline: auto;
+  }
+
+  .appeal-sent .appeal-rows {
+    text-align: start;
+  }
+
+  .appeal-sent .card-actions {
+    justify-content: center;
+  }
+
+  .appeal-sent > .shape {
+    --shape-size: 88px;
+    align-self: center;
+  }
+
+  .appeal-sent > .shape .material-symbols-outlined {
+    font-size: 44px;
+  }
+
+  @media (max-width: 1100px) {
+    .appeal-page .home {
+      max-width: 640px;
+    }
+
+    .appeal-main.in-form {
+      min-height: 0;
+    }
+
+    /* A reminder of the sanction, not a card to scroll past. */
+    .appeal-facts {
+      gap: 6px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    .appeal-facts > div {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 12px;
+    }
+
+    .appeal-facts dt {
+      font-size: inherit;
+    }
+
+    .appeal-facts dd {
+      margin: 0;
+    }
+
+    .appeal-side .appeal-server img,
+    .appeal-side .appeal-server-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+    }
+
+    /* Stacked, the form comes first: the steps it is at are already in its
+       own progress bar. */
+    .appeal-side.in-form {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .appeal-step,
+    .appeal-sent > * {
+      animation: appeal-in 300ms cubic-bezier(0.2, 0, 0, 1) both;
+    }
+
+    .appeal-sent > .edge-caps {
+      animation: none;
+    }
+
+    .appeal-sent > .shape {
+      animation: appeal-pop 500ms cubic-bezier(0.2, 0, 0, 1) both;
+    }
+  }
+
+  @keyframes appeal-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes appeal-pop {
+    from {
+      transform: scale(0.6) rotate(-45deg);
+    }
+  }
+</style>
+
+<div class="appeal-page">
+  <appeal-flow></appeal-flow>
+</div>
+
+<noscript>
+  <p>This page needs JavaScript.</p>
+</noscript>
+
+<script type="module" src="/js/pages/appeal-page.js?v={{ build.version }}"></script>

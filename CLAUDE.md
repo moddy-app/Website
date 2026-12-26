@@ -26,6 +26,11 @@ Key files:
   tints, motion). The home page and `/premium` use it; new pages should too
   (`{% inlinecss "home-page.css" %}`).
 - `site/src/components/top-app-bar.ts`: top bar + signed-in user menu.
+- `site/site/appeals.html` + `site/src/pages/appeal-page.ts`: the sanction appeal
+  page, `/appels/{server}/{member}` (rewrite in both `vercel.json`). Member signs
+  in with Discord; data and rules come from the bot through
+  `api.moddy.app/appeals/…`. One page for every language (`clientI18n`), `noIndex`
+  and `noAnalytics` (the address holds Discord ids).
 - `site/src/pages/*.ts`: page scripts (esbuild). End a page module with `export {};` or
   an import so its names stay out of the global scope.
 - `site/_data/`: `locales.json`, `i18n/<locale>.json`, `brand.json` (baseline),

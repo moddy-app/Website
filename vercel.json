@@ -17,6 +17,12 @@
       "/de/"
     ]
   },
+  "rewrites": [
+    {
+      "source": "/appels/:guild(\\d+)/:user(\\d+)",
+      "destination": "/appels/index.html"
+    }
+  ],
   "redirects": [
     {
       "source": "/install",
