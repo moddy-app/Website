@@ -43,6 +43,11 @@
       "permanent": false
     },
     {
+      "source": "/job/:path*",
+      "destination": "https://dashboard.moddy.app/job/:path*",
+      "permanent": false
+    },
+    {
       "source": "/navigation/subscriptions",
       "destination": "/premium/",
       "permanent": true
