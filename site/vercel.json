@@ -29,10 +29,6 @@
       "destination": "/appels/index.html"
     },
     {
-      "source": "/job/:guild(\\d+)/:position([a-z0-9-]+)/:user(\\d+)",
-      "destination": "/job/index.html"
-    },
-    {
       "source": "/team/:slug",
       "destination": "/team/member/index.html"
     },
@@ -45,6 +41,11 @@
     {
       "source": "/install",
       "destination": "https://api.moddy.app/install",
+      "permanent": false
+    },
+    {
+      "source": "/job/:path*",
+      "destination": "https://dashboard.moddy.app/job/:path*",
       "permanent": false
     },
     {

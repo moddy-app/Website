@@ -31,11 +31,9 @@ Key files:
   in with Discord; data and rules come from the bot through
   `api.moddy.app/appeals/…`. One page for every language (`clientI18n`), `noIndex`
   and `noAnalytics` (the address holds Discord ids).
-- `site/site/job.html` + `site/src/pages/job-page.ts` + `site/site/css/flow-page.css`:
-  the job application page, `/job/{server}/{position}/{member}`, data from
-  `api.moddy.app/jobs/…`. One column, never a side panel: the position and its
-  requirements, then the form like a survey (header card, one card per question),
-  review, and the state of a sent application.
+- The job application form lives on the dashboard: `/job/:path*` redirects to the
+  same path on `dashboard.moddy.app` (both `vercel.json`), so links already sent
+  keep working.
 - `site/src/pages/*.ts`: page scripts (esbuild). End a page module with `export {};` or
   an import so its names stay out of the global scope.
 - `site/_data/`: `locales.json`, `i18n/<locale>.json`, `brand.json` (baseline),

@@ -8,9 +8,11 @@ import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('./_prod', import.meta.url));
 const config = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url)));
 
-// Vercel sources: `:name(regex)` or `:name`, the rest is literal.
+// Vercel sources: `:name(regex)`, `:name` or a trailing `/:name*`, the rest is literal.
 const matcher = (source) =>
-  new RegExp(`^${source.replace(/:\w+(?:\(([^)]*)\))?/g, (_, re) => `(?:${re || '[^/]+'})`)}/?$`);
+  new RegExp(`^${source
+    .replace(/\/:(\w+)\*$/, '(?:/(?<$1>.*))?')
+    .replace(/:\w+(?:\(([^)]*)\))?/g, (_, re) => `(?:${re || '[^/]+'})`)}/?$`);
 const rewrites = (config.rewrites || []).map((r) => [matcher(r.source), r.destination]);
 const redirects = (config.redirects || []).map((r) => [matcher(r.source), r]);
 
@@ -46,7 +48,10 @@ createServer((req, res) => {
   const redirect = redirects.find(([re]) => re.test(path));
   if (redirect) {
     const {destination, permanent} = redirect[1];
-    const target = destination.replace('//api.moddy.app/', '//api.dev.moddy.app/');
+    const {groups = {}} = redirect[0].exec(path);
+    const target = destination
+      .replace('//api.moddy.app/', '//api.dev.moddy.app/')
+      .replace(/:(\w+)\*/, (_, name) => encodeURI(groups[name] ?? ''));
     res.writeHead(permanent ? 308 : 307, {Location: target}).end();
     return;
   }
