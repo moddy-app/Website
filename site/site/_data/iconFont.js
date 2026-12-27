@@ -18,6 +18,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const KNOWN = new Set(
   fs
     .readFileSync(path.join(ROOT, 'eleventy-helpers', 'material-symbols-names.txt'), 'utf8')
+    // A Windows checkout ends lines with \r\n.
     .split(/\r?\n/)
     .filter(Boolean),
 );

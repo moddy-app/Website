@@ -24,6 +24,7 @@
     "documentation": "Documentación",
     "commands": "Comandos",
     "changelog": "Novedades",
+    "team": "Equipo",
     "supportServer": "Servidor de soporte",
     "legal": "Legal",
     "terms": "Términos del servicio",
@@ -457,6 +458,49 @@
       "activeTextNoDate": "{servers} de {max} servidores premium en uso.",
       "manage": "Gestionar la suscripción",
       "dismiss": "Cerrar"
+    }
+  },
+  "team": {
+    "preview": {
+      "page": "Ver la página",
+      "list": "Ver el equipo"
+    },
+    "groups": {
+      "leadership": "Dirección",
+      "development": "Desarrollo",
+      "moderation": "Moderación",
+      "support": "Soporte",
+      "communication": "Comunicación",
+      "team": "Equipo"
+    },
+    "pageTitle": "Equipo",
+    "title": "El equipo de Moddy",
+    "text": "Las personas que desarrollan Moddy, lo moderan y responden a tus preguntas.",
+    "loading": "Cargando el equipo…",
+    "error": "No se ha podido cargar el equipo.",
+    "empty": "Todavía no hay nadie que mostrar.",
+    "retry": "Reintentar",
+    "member": {
+      "back": "Todo el equipo",
+      "aboutTitle": "Sobre mí",
+      "error": "No se ha podido cargar esta página.",
+      "missing": "Esta página no existe."
+    },
+    "roles": {
+      "Admin": "Admin",
+      "Manager": "Manager",
+      "Dev": "Desarrollo",
+      "Product_Manager": "Product Manager",
+      "Team_Manager": "Team Manager",
+      "Community_Manager": "Community Manager",
+      "Moderator": "Moderación",
+      "Support": "Soporte",
+      "Communication": "Comunicación",
+      "Tester": "Pruebas",
+      "Docs": "Documentación",
+      "Compliance": "Cumplimiento",
+      "Recruit": "En formación",
+      "Team": "Equipo"
     }
   },
   "discordEmbed": {
